@@ -662,21 +662,27 @@ speech_page_ensure_voice (SpeechPage  *page,
   if (page->updating || !gtk_widget_get_sensitive (page->voice_combo)
       || gtk_combo_box_get_active_id (combo) != NULL)
     return FALSE;
+  if (prefer != NULL && strcmp (prefer, SPEECH_PAGE_ADD_VOICES_ID) == 0)
+    prefer = NULL;
   /* emits "changed": the voice is saved */
   if (prefer == NULL || !gtk_combo_box_set_active_id (combo, prefer))
     {
+      /* Look at the first entry with "changed" ignored: when it is "Add
+       * voices…" (no voice of this model for the language), selecting it
+       * would open the download window by itself. */
+      page->updating = TRUE;
       gtk_combo_box_set_active (combo, 0);
-      /* only "Add voices…" in the list: no voice to take */
       if (g_strcmp0 (gtk_combo_box_get_active_id (combo),
                      SPEECH_PAGE_ADD_VOICES_ID) == 0)
         {
-          gboolean updating = page->updating;
-
-          page->updating = TRUE;
+          /* only "Add voices…" in the list: no voice to take */
           gtk_combo_box_set_active (combo, -1);
-          page->updating = updating;
+          page->updating = FALSE;
           return FALSE;
         }
+      gtk_combo_box_set_active (combo, -1);
+      page->updating = FALSE;
+      gtk_combo_box_set_active (combo, 0);
     }
   return gtk_combo_box_get_active_id (combo) != NULL;
 }
