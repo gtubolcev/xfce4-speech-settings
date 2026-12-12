@@ -289,8 +289,8 @@ msgid "_Output:"
 msgstr "_Вывод:"
 
 #: src/speech-page.c:1719
-msgid "Russian _homographs:"
-msgstr "Русские _омографы:"
+msgid "_Homographs:"
+msgstr "_Омографы:"
 
 msgid "Cancel"
 msgstr "Отмена"
@@ -1010,5 +1010,5 @@ msgstr "%s (не установлен)"
 msgid "This normalizer is not installed. Install its package (speech-dispatcher-text-normalizer-normnorm, speech-dispatcher-text-normalizer-prolog or speech-dispatcher-ru-normalizr)."
 msgstr "Этот нормализатор не установлен. Установите его пакет (speech-dispatcher-text-normalizer-normnorm, speech-dispatcher-text-normalizer-prolog или speech-dispatcher-ru-normalizr)."
 
-msgid "Russian _normalizer:"
-msgstr "Русский _нормализатор:"
+msgid "_Normalizer:"
+msgstr "_Нормализатор:"

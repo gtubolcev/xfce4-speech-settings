@@ -269,7 +269,7 @@ msgid "_Output:"
 msgstr ""
 
 #: src/speech-page.c:1719
-msgid "Russian _homographs:"
+msgid "_Homographs:"
 msgstr ""
 
 #: src/speech-page.c:1742

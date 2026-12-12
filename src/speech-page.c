@@ -1716,7 +1716,7 @@ speech_page_new (void)
 
   /* the stress of Russian homographs, by the synthesizer's .conf */
   page->homographs_combo = gtk_combo_box_text_new ();
-  page->homographs_label = gtk_label_new_with_mnemonic (_("Russian _homographs:"));
+  page->homographs_label = gtk_label_new_with_mnemonic (_("_Homographs:"));
   gtk_label_set_xalign (GTK_LABEL (page->homographs_label), 0.0);
   gtk_size_group_add_widget (label_size_group, page->homographs_label);
   gtk_label_set_mnemonic_widget (GTK_LABEL (page->homographs_label), page->homographs_combo);
@@ -1748,7 +1748,7 @@ speech_page_new (void)
 
   /* the normalizer of Russian text, by the synthesizer's .conf */
   page->normalizer_combo = gtk_combo_box_text_new ();
-  page->normalizer_label = gtk_label_new_with_mnemonic (_("Russian _normalizer:"));
+  page->normalizer_label = gtk_label_new_with_mnemonic (_("_Normalizer:"));
   gtk_label_set_xalign (GTK_LABEL (page->normalizer_label), 0.0);
   gtk_size_group_add_widget (label_size_group, page->normalizer_label);
   gtk_label_set_mnemonic_widget (GTK_LABEL (page->normalizer_label), page->normalizer_combo);
