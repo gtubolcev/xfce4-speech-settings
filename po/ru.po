@@ -913,10 +913,6 @@ msgstr "архив повреждён или не поддерживается (
 #~ msgid "Download or remove the RUAccent models for Russian homographs"
 #~ msgstr "Скачать или удалить модели RUAccent для русских омографов"
 
-#, c-format
-#~ msgid "%s (not installed)"
-#~ msgstr "%s (не установлено)"
-
 #~ msgid "Models for Russian homographs"
 #~ msgstr "Модели для русских омографов"
 
@@ -982,3 +978,37 @@ msgstr "архив повреждён или не поддерживается (
 #~ "произношения, насколько голос умеет их использовать (голоса Piper "
 #~ "получают только ё). Слова с двумя возможными ударениями (зАмок, замОк) "
 #~ "пока не различаются: словарь выбирает одно."
+
+msgid "rn (built in)"
+msgstr "rn (встроенный)"
+
+msgid "The default: a C port of ru-normalizr with its quirks fixed."
+msgstr "По умолчанию: C-порт ru-normalizr с исправленными ошибками."
+
+msgid "NormNorm"
+msgstr "NormNorm"
+
+msgid "NormNorm (MIT or Apache-2.0), a Rust normalizer with a morphological dictionary (OpenCorpora, CC BY-SA 3.0). Fixes of rn do not apply."
+msgstr "NormNorm (MIT или Apache-2.0), нормализатор на Rust с морфологическим словарём (OpenCorpora, CC BY-SA 3.0). Исправления rn не применяются."
+
+msgid "ru-tn-prolog"
+msgstr "ru-tn-prolog"
+
+msgid "ru-tn-prolog (MIT), rules in SWI-Prolog. Fixes of rn do not apply."
+msgstr "ru-tn-prolog (MIT), правила на SWI-Prolog. Исправления rn не применяются."
+
+msgid "ru-normalizr (Python)"
+msgstr "ru-normalizr (Python)"
+
+msgid "The Python original of rn: slower, about 50 MB of memory."
+msgstr "Оригинал rn на Python: медленнее, около 50 МБ памяти."
+
+#, c-format
+msgid "%s (not installed)"
+msgstr "%s (не установлен)"
+
+msgid "This normalizer is not installed. Install its package (speech-dispatcher-text-normalizer-normnorm, speech-dispatcher-text-normalizer-prolog or speech-dispatcher-ru-normalizr)."
+msgstr "Этот нормализатор не установлен. Установите его пакет (speech-dispatcher-text-normalizer-normnorm, speech-dispatcher-text-normalizer-prolog или speech-dispatcher-ru-normalizr)."
+
+msgid "Russian _normalizer:"
+msgstr "Русский _нормализатор:"

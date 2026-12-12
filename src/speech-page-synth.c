@@ -972,11 +972,157 @@ speech_page_homographs_changed (GtkComboBox *combo,
   g_free (module);
 }
 
+/* "TextNormalizationEngine" of our modules: which normalizer reads numbers,
+ * dates and units of Russian text as words. The value names the normalizer. */
+#define NORMALIZER_KEY "TextNormalizationEngine"
+
+static const struct
+{
+  const gchar *id;
+  const gchar *label;
+  const gchar *tip;
+} normalizer_engines[] =
+{
+  { "rn", N_("rn (built in)"),
+    N_("The default: a C port of ru-normalizr with its quirks fixed.") },
+  { "normnorm", N_("NormNorm"),
+    N_("NormNorm (MIT or Apache-2.0), a Rust normalizer with a morphological "
+       "dictionary (OpenCorpora, CC BY-SA 3.0). Fixes of rn do not apply.") },
+  { "ru_tn_prolog", N_("ru-tn-prolog"),
+    N_("ru-tn-prolog (MIT), rules in SWI-Prolog. Fixes of rn do not apply.") },
+  { "ru_normalizr", N_("ru-normalizr (Python)"),
+    N_("The Python original of rn: slower, about 50 MB of memory.") },
+};
+
+static gboolean
+normalizer_engine_available (const gchar *id)
+{
+  gboolean ok = TRUE;
+
+  if (strcmp (id, "normnorm") == 0)
+    ok = g_file_test ("/usr/lib/speech-dispatcher-modules/normnorm-filter",
+                      G_FILE_TEST_IS_EXECUTABLE);
+  else if (strcmp (id, "ru_tn_prolog") == 0)
+    {
+      gchar *swipl = g_find_program_in_path ("swipl");
+
+      ok = swipl != NULL
+        && g_file_test ("/usr/share/speech-dispatcher-modules/textnorm/prolog/filter.pl",
+                        G_FILE_TEST_EXISTS);
+      g_free (swipl);
+    }
+  else if (strcmp (id, "ru_normalizr") == 0)
+    ok = g_file_test ("/usr/lib/speech-dispatcher-modules/python/ru_normalizr",
+                      G_FILE_TEST_IS_DIR);
+  return ok;
+}
+
+/* the value of an old .conf: c and python were the first names */
+static const gchar *
+normalizer_engine_id (const gchar *value)
+{
+  if (value == NULL || *value == '\0' || g_ascii_strcasecmp (value, "c") == 0)
+    return "rn";
+  if (g_ascii_strcasecmp (value, "python") == 0 || g_ascii_strcasecmp (value, "python_rn") == 0)
+    return "ru_normalizr";
+  if (g_ascii_strcasecmp (value, "prolog") == 0)
+    return "ru_tn_prolog";
+  return value;
+}
+
+static void
+speech_page_sync_normalizer (SpeechPage *page)
+{
+  gchar   *module, *language, *value = NULL;
+  gboolean supported = FALSE;
+  gboolean updating = page->updating;
+  const gchar *current;
+  guint    i, active = 0;
+
+  if (page->normalizer_combo == NULL)
+    return;
+  module = speech_page_get_module (page);
+  language = speech_page_get_language (page);
+  if (module != NULL && *module != '\0' && language != NULL
+      && (strcmp (language, "ru") == 0 || g_str_has_prefix (language, "ru-")
+          || g_str_has_prefix (language, "ru_")))
+    supported = speechd_module_has_option (module, NORMALIZER_KEY);
+  if (supported)
+    value = speechd_module_get_option (module, NORMALIZER_KEY);
+  current = normalizer_engine_id (value);
+
+  page->updating = TRUE;
+  gtk_combo_box_text_remove_all (GTK_COMBO_BOX_TEXT (page->normalizer_combo));
+  for (i = 0; i < G_N_ELEMENTS (normalizer_engines); i++)
+    {
+      const gchar *id = normalizer_engines[i].id;
+      gchar       *text;
+
+      if (!normalizer_engine_available (id) && strcmp (id, current) != 0)
+        /* TRANSLATORS: a normalizer whose package is not installed; %s is its name */
+        text = g_strdup_printf (_("%s (not installed)"), _(normalizer_engines[i].label));
+      else
+        text = g_strdup (_(normalizer_engines[i].label));
+      gtk_combo_box_text_append (GTK_COMBO_BOX_TEXT (page->normalizer_combo), id, text);
+      g_free (text);
+      if (strcmp (current, id) == 0)
+        active = i;
+    }
+  gtk_combo_box_set_active (GTK_COMBO_BOX (page->normalizer_combo), active);
+  gtk_widget_set_tooltip_text (page->normalizer_combo, _(normalizer_engines[active].tip));
+  if (gtk_widget_get_visible (page->normalizer_label) != supported)
+    {
+      gtk_widget_set_visible (page->normalizer_label, supported);
+      gtk_widget_set_visible (page->normalizer_combo, supported);
+      speech_page_resize_groups ();
+    }
+  page->updating = updating;
+  g_free (value);
+  g_free (language);
+  g_free (module);
+}
+
+void
+speech_page_normalizer_changed (GtkComboBox *combo,
+                                SpeechPage  *page)
+{
+  const gchar *id = gtk_combo_box_get_active_id (combo);
+  gchar       *module;
+  guint        i;
+
+  if (page->updating || id == NULL)
+    return;
+  module = speech_page_get_module (page);
+  if (module == NULL || *module == '\0')
+    {
+      g_free (module);
+      return;
+    }
+  for (i = 0; i < G_N_ELEMENTS (normalizer_engines); i++)
+    if (strcmp (normalizer_engines[i].id, id) == 0)
+      gtk_widget_set_tooltip_text (GTK_WIDGET (combo), _(normalizer_engines[i].tip));
+  if (!normalizer_engine_available (id))
+    {
+      speech_page_show_message (page, GTK_MESSAGE_INFO,
+        _("This normalizer is not installed. Install its package "
+          "(speech-dispatcher-text-normalizer-normnorm, "
+          "speech-dispatcher-text-normalizer-prolog or speech-dispatcher-ru-normalizr)."));
+      speech_page_sync_normalizer (page);
+      g_free (module);
+      return;
+    }
+  /* rn is the default: no line */
+  speech_page_set_module_option (page, module, NORMALIZER_KEY,
+                                 strcmp (id, "rn") == 0 ? NULL : id);
+  g_free (module);
+}
+
 void
 speech_page_sync_text_options (SpeechPage *page)
 {
   speech_page_sync_copy (page);
   speech_page_sync_homographs (page);
+  speech_page_sync_normalizer (page);
 }
 
 /* The directory of the field, as the module takes it: absolute or ~/...;

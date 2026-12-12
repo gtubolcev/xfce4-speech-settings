@@ -1746,6 +1746,22 @@ speech_page_new (void)
   g_signal_connect (page->homographs_cancel, "clicked",
                     G_CALLBACK (speech_page_homographs_cancel), page);
 
+  /* the normalizer of Russian text, by the synthesizer's .conf */
+  page->normalizer_combo = gtk_combo_box_text_new ();
+  page->normalizer_label = gtk_label_new_with_mnemonic (_("Russian _normalizer:"));
+  gtk_label_set_xalign (GTK_LABEL (page->normalizer_label), 0.0);
+  gtk_size_group_add_widget (label_size_group, page->normalizer_label);
+  gtk_label_set_mnemonic_widget (GTK_LABEL (page->normalizer_label), page->normalizer_combo);
+  gtk_grid_attach (GTK_GRID (grid), page->normalizer_label, 0, 5, 1, 1);
+  gtk_widget_set_halign (page->normalizer_combo, GTK_ALIGN_FILL);
+  speech_page_ellipsize_combo (page->normalizer_combo);
+  gtk_size_group_add_widget (combo_size_group, page->normalizer_combo);
+  gtk_grid_attach (GTK_GRID (grid), page->normalizer_combo, 1, 5, 1, 1);
+  gtk_widget_set_no_show_all (page->normalizer_label, TRUE);
+  gtk_widget_set_no_show_all (page->normalizer_combo, TRUE);
+  g_signal_connect (page->normalizer_combo, "changed",
+                    G_CALLBACK (speech_page_normalizer_changed), page);
+
   /* text normalization (numbers, stress, ...) is always on: the modules
    * do it unless their configuration says "no", for debugging */
   page->copy_check =
@@ -1758,7 +1774,7 @@ speech_page_new (void)
                                  "after numbers and stress, to output1.txt "
                                  "and so on."));
   gtk_widget_set_no_show_all (page->copy_check, TRUE);
-  gtk_grid_attach (GTK_GRID (grid), page->copy_check, 1, 5, 1, 1);
+  gtk_grid_attach (GTK_GRID (grid), page->copy_check, 1, 6, 1, 1);
   g_signal_connect (page->copy_check, "toggled",
                     G_CALLBACK (speech_page_copy_toggled), page);
   {
@@ -1777,7 +1793,7 @@ speech_page_new (void)
     gtk_box_pack_start (GTK_BOX (page->copy_box), browse, FALSE, FALSE, 0);
     gtk_widget_show_all (page->copy_box);
     gtk_widget_set_no_show_all (page->copy_box, TRUE);
-    gtk_grid_attach (GTK_GRID (grid), page->copy_box, 1, 6, 1, 1);
+    gtk_grid_attach (GTK_GRID (grid), page->copy_box, 1, 7, 1, 1);
     g_signal_connect (page->copy_entry, "activate",
                       G_CALLBACK (speech_page_copy_entry_activate), page);
     g_signal_connect (page->copy_entry, "focus-out-event",

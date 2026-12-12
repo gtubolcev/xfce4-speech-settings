@@ -96,6 +96,8 @@ typedef struct
   /* TextStressHomographs of the synthesizer, and the RUAccent models */
   GtkWidget     *homographs_label;
   GtkWidget     *homographs_combo;
+  GtkWidget     *normalizer_label;     /* TextNormalizationEngine */
+  GtkWidget     *normalizer_combo;
   GtkWidget     *homographs_box;       /* progress of a model download */
   GtkWidget     *homographs_bar;
   GtkWidget     *homographs_status;
@@ -205,6 +207,8 @@ void speech_page_sync_preload_full (SpeechPage *page,
 void speech_page_sync_preload (SpeechPage *page);
 void speech_page_sync_text_options (SpeechPage *page);
 void speech_page_homographs_changed (GtkComboBox *combo,
+                                     SpeechPage  *page);
+void speech_page_normalizer_changed (GtkComboBox *combo,
                                      SpeechPage  *page);
 void speech_page_copy_toggled (GtkToggleButton *button,
                                SpeechPage      *page);

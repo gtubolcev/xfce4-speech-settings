@@ -937,10 +937,6 @@ msgstr "das Archiv ist beschädigt oder wird nicht unterstützt (%s)"
 #~ msgstr ""
 #~ "RUAccent-Modelle für russische Homographen herunterladen oder entfernen"
 
-#, c-format
-#~ msgid "%s (not installed)"
-#~ msgstr "%s (nicht installiert)"
-
 #~ msgid "Models for Russian homographs"
 #~ msgstr "Modelle für russische Homographen"
 
@@ -972,3 +968,37 @@ msgstr "das Archiv ist beschädigt oder wird nicht unterstützt (%s)"
 #~ "Auf der Grafikkarte braucht der Synthesizer wenig Prozessorzeit und "
 #~ "spricht auf den meisten Karten schneller. Der erste Start nach einer "
 #~ "Aktualisierung des Grafiktreibers dauert länger."
+
+msgid "rn (built in)"
+msgstr "rn (eingebaut)"
+
+msgid "The default: a C port of ru-normalizr with its quirks fixed."
+msgstr "Standard: ein C-Port von ru-normalizr mit behobenen Macken."
+
+msgid "NormNorm"
+msgstr "NormNorm"
+
+msgid "NormNorm (MIT or Apache-2.0), a Rust normalizer with a morphological dictionary (OpenCorpora, CC BY-SA 3.0). Fixes of rn do not apply."
+msgstr "NormNorm (MIT oder Apache-2.0), ein Normalisierer in Rust mit morphologischem Wörterbuch (OpenCorpora, CC BY-SA 3.0). Korrekturen von rn gelten nicht."
+
+msgid "ru-tn-prolog"
+msgstr "ru-tn-prolog"
+
+msgid "ru-tn-prolog (MIT), rules in SWI-Prolog. Fixes of rn do not apply."
+msgstr "ru-tn-prolog (MIT), Regeln in SWI-Prolog. Korrekturen von rn gelten nicht."
+
+msgid "ru-normalizr (Python)"
+msgstr "ru-normalizr (Python)"
+
+msgid "The Python original of rn: slower, about 50 MB of memory."
+msgstr "Das Python-Original von rn: langsamer, etwa 50 MB Speicher."
+
+#, c-format
+msgid "%s (not installed)"
+msgstr "%s (nicht installiert)"
+
+msgid "This normalizer is not installed. Install its package (speech-dispatcher-text-normalizer-normnorm, speech-dispatcher-text-normalizer-prolog or speech-dispatcher-ru-normalizr)."
+msgstr "Dieser Normalisierer ist nicht installiert. Installieren Sie sein Paket (speech-dispatcher-text-normalizer-normnorm, speech-dispatcher-text-normalizer-prolog oder speech-dispatcher-ru-normalizr)."
+
+msgid "Russian _normalizer:"
+msgstr "Russischer _Normalisierer:"
