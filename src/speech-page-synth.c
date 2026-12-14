@@ -627,21 +627,31 @@ static const struct
   { "turbo", N_("Rules and large model"),
     N_("The rules, then the large RUAccent model: about 380 MB, a little more "
        "accurate, slower.") },
+  { "silero", N_("Silero Stress model"),
+    N_("The Silero Stress model (MIT) decides the homographs from the context "
+       "and stresses the words the dictionary lacks: about 53 MB. Needs "
+       "libaudiocpp.") },
 };
 
 static gboolean
 homograph_model_installed (const gchar *size)
 {
-  gchar   *path = g_build_filename (g_get_user_data_dir (), "linux-tts", "ruaccent",
-                                    size, "model.onnx", NULL);
+  gboolean silero = strcmp (size, "silero") == 0;
+  gchar   *path = silero
+    ? g_build_filename (g_get_user_data_dir (), "linux-tts", "silero-stress",
+                        "silero-stress.gguf", NULL)
+    : g_build_filename (g_get_user_data_dir (), "linux-tts", "ruaccent",
+                        size, "model.onnx", NULL);
   gboolean found = g_file_test (path, G_FILE_TEST_IS_REGULAR);
 
   g_free (path);
   if (!found)
     {
-      /* the ruaccent-model-* packages */
-      path = g_build_filename ("/usr/share/linux-tts/ruaccent", size,
-                               "model.onnx", NULL);
+      /* the ruaccent-model-* and silero-stress-model packages */
+      path = silero
+        ? g_strdup ("/usr/share/linux-tts/silero-stress/silero-stress.gguf")
+        : g_build_filename ("/usr/share/linux-tts/ruaccent", size,
+                            "model.onnx", NULL);
       found = g_file_test (path, G_FILE_TEST_IS_REGULAR);
       g_free (path);
     }
@@ -705,6 +715,8 @@ speech_page_sync_homographs (SpeechPage *page)
  * linux-tts-ruaccent-installer when the choice is made; the option is
  * written only after the download is done. */
 #define RUACCENT_HELPER "/usr/share/linux-tts-ruaccent-installer/ruaccent-models.py"
+/* the same script with the catalogue of the Silero Stress model */
+#define SILERO_HELPER "/usr/share/linux-tts-ruaccent-installer/silero/silero-models.py"
 
 static void homographs_read_line (GObject *source, GAsyncResult *res, gpointer data);
 
@@ -892,13 +904,14 @@ homographs_read_line (GObject *source, GAsyncResult *res, gpointer data)
 static void
 homographs_start (SpeechPage *page, const gchar *module, const gchar *id)
 {
-  const gchar *helper = g_getenv ("SPEECH_RUACCENT_HELPER");
+  gboolean     silero = strcmp (id, "silero") == 0;
+  const gchar *helper = g_getenv (silero ? "SPEECH_SILERO_HELPER" : "SPEECH_RUACCENT_HELPER");
   GSubprocess *proc;
   GError      *error = NULL;
   GDataInputStream *out;
 
   if (helper == NULL || *helper == '\0')
-    helper = RUACCENT_HELPER;
+    helper = silero ? SILERO_HELPER : RUACCENT_HELPER;
   if (page->homographs_proc != NULL)
     return;
   if (!g_file_test (helper, G_FILE_TEST_IS_REGULAR))
@@ -910,7 +923,8 @@ homographs_start (SpeechPage *page, const gchar *module, const gchar *id)
       return;
     }
   proc = g_subprocess_new (G_SUBPROCESS_FLAGS_STDOUT_PIPE | G_SUBPROCESS_FLAGS_STDERR_SILENCE,
-                           &error, "python3", "-I", helper, "install", id, NULL);
+                           &error, "python3", "-I", helper, "install",
+                           silero ? "silero-stress" : id, NULL);
   if (proc == NULL)
     {
       speech_page_sync_homographs (page);
@@ -959,7 +973,8 @@ speech_page_homographs_changed (GtkComboBox *combo,
   for (i = 0; i < G_N_ELEMENTS (homograph_modes); i++)
     if (strcmp (homograph_modes[i].id, id) == 0)
       gtk_widget_set_tooltip_text (GTK_WIDGET (combo), _(homograph_modes[i].tip));
-  if ((strcmp (id, "tiny") == 0 || strcmp (id, "turbo") == 0)
+  if ((strcmp (id, "tiny") == 0 || strcmp (id, "turbo") == 0
+       || strcmp (id, "silero") == 0)
       && !homograph_model_installed (id))
     {
       homographs_start (page, module, id);
