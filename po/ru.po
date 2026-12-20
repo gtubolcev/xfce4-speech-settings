@@ -381,8 +381,8 @@ msgstr ""
 "Правила смотрят на соседние слова: висячий замо́к, у реки́. Загрузка не нужна."
 
 #: src/speech-page-synth.c:624
-msgid "Rules and small model"
-msgstr "Правила и малая модель"
+msgid "Rules + RUAccent small model"
+msgstr "Правила + малая модель RUAccent"
 
 #: src/speech-page-synth.c:625
 msgid ""
@@ -393,8 +393,8 @@ msgstr ""
 "всё): около 55 МБ, быстрая."
 
 #: src/speech-page-synth.c:627
-msgid "Rules and large model"
-msgstr "Правила и большая модель"
+msgid "Rules + RUAccent large model"
+msgstr "Правила + большая модель RUAccent"
 
 #: src/speech-page-synth.c:628
 msgid ""

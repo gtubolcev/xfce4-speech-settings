@@ -621,10 +621,10 @@ static const struct
     N_("A homograph gets its most frequent stress: за́мок, все.") },
   { "rules", N_("Rules"),
     N_("Rules read the neighbouring words: висячий замо́к, у реки́. No download.") },
-  { "tiny", N_("Rules and small model"),
+  { "tiny", N_("Rules + RUAccent small model"),
     N_("The rules, then the small RUAccent model for the other homographs "
        "and for ё (все/всё): about 55 MB, fast.") },
-  { "turbo", N_("Rules and large model"),
+  { "turbo", N_("Rules + RUAccent large model"),
     N_("The rules, then the large RUAccent model: about 380 MB, a little more "
        "accurate, slower.") },
   { "silero", N_("Silero Stress model"),

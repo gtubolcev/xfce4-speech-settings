@@ -382,8 +382,8 @@ msgstr ""
 "Die Regeln beachten die Nachbarwörter: висячий замо́к, у реки́. Kein Download."
 
 #: src/speech-page-synth.c:624
-msgid "Rules and small model"
-msgstr "Regeln und kleines Modell"
+msgid "Rules + RUAccent small model"
+msgstr "Regeln + kleines RUAccent-Modell"
 
 #: src/speech-page-synth.c:625
 msgid ""
@@ -394,8 +394,8 @@ msgstr ""
 "und für ё (все/всё): etwa 55 MB, schnell."
 
 #: src/speech-page-synth.c:627
-msgid "Rules and large model"
-msgstr "Regeln und großes Modell"
+msgid "Rules + RUAccent large model"
+msgstr "Regeln + großes RUAccent-Modell"
 
 #: src/speech-page-synth.c:628
 msgid ""

@@ -354,7 +354,7 @@ msgid "Rules read the neighbouring words: висячий замо́к, у рек
 msgstr ""
 
 #: src/speech-page-synth.c:624
-msgid "Rules and small model"
+msgid "Rules + RUAccent small model"
 msgstr ""
 
 #: src/speech-page-synth.c:625
@@ -364,7 +364,7 @@ msgid ""
 msgstr ""
 
 #: src/speech-page-synth.c:627
-msgid "Rules and large model"
+msgid "Rules + RUAccent large model"
 msgstr ""
 
 #: src/speech-page-synth.c:628
