@@ -95,6 +95,16 @@ speech_page_set_module_option (SpeechPage  *page,
 
 #define PRELOAD_FILE "preload.ini"
 
+/* the shared row of homographs and normalizer: no empty gap when neither applies */
+static void
+update_norm_row (SpeechPage *page)
+{
+  if (page->norm_row != NULL)
+    gtk_widget_set_visible (page->norm_row,
+                            gtk_widget_get_visible (page->homographs_label)
+                            || gtk_widget_get_visible (page->normalizer_label));
+}
+
 static gchar *
 speech_page_preload_path (void)
 {
@@ -782,6 +792,7 @@ speech_page_sync_homographs (SpeechPage *page)
     {
       gtk_widget_set_visible (page->homographs_label, supported);
       gtk_widget_set_visible (page->homographs_combo, supported);
+      update_norm_row (page);
       speech_page_resize_groups ();
     }
   page->updating = updating;
@@ -1169,6 +1180,7 @@ speech_page_sync_normalizer (SpeechPage *page)
     {
       gtk_widget_set_visible (page->normalizer_label, supported);
       gtk_widget_set_visible (page->normalizer_combo, supported);
+      update_norm_row (page);
       speech_page_resize_groups ();
     }
   page->updating = updating;

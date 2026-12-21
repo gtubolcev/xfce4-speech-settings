@@ -1898,6 +1898,8 @@ speech_page_new (void)
     gtk_box_pack_start (GTK_BOX (row), page->homographs_combo, TRUE, TRUE, 0);
     gtk_box_pack_start (GTK_BOX (row), page->normalizer_label, FALSE, FALSE, 0);
     gtk_box_pack_start (GTK_BOX (row), page->normalizer_combo, TRUE, TRUE, 0);
+    gtk_widget_set_no_show_all (row, TRUE);
+    page->norm_row = row;
     gtk_grid_attach (GTK_GRID (grid), row, 1, 2, 1, 1);
   }
   gtk_widget_set_no_show_all (page->normalizer_label, TRUE);

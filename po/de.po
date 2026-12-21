@@ -384,7 +384,7 @@ msgstr ""
 
 #: src/speech-page-synth.c:624
 msgid "Rules + RUAccent small"
-msgstr "Regeln + kleines RUAccent-Modell"
+msgstr "Regeln + RUAccent (klein)"
 
 #: src/speech-page-synth.c:625
 msgid ""
@@ -396,7 +396,7 @@ msgstr ""
 
 #: src/speech-page-synth.c:627
 msgid "Rules + RUAccent large"
-msgstr "Regeln + großes RUAccent-Modell"
+msgstr "Regeln + RUAccent (groß)"
 
 #: src/speech-page-synth.c:628
 msgid ""

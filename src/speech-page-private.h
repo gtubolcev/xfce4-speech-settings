@@ -99,6 +99,7 @@ typedef struct
   GtkWidget     *homographs_combo;
   GtkWidget     *normalizer_label;     /* TextNormalizationEngine */
   GtkWidget     *normalizer_combo;
+  GtkWidget     *norm_row;             /* homographs + normalizer, hidden when both are */
   GtkWidget     *homographs_box;       /* progress of a model download */
   GtkWidget     *homographs_bar;
   GtkWidget     *homographs_status;
