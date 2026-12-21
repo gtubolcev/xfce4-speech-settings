@@ -1122,9 +1122,70 @@ out:
 
 
 
+/* Our speech-dispatcher package ("+fixN" in its version, Ubuntu PPA) has the
+ * reload fixes: a SIGHUP reload there neither leaks audio connections nor
+ * speaks punctuation twice nor crashes. A stock server (Debian, Arch, an
+ * Ubuntu without the PPA) is restarted instead. SPEECH_SETTINGS_RELOAD=hup
+ * or =restart overrides the check (tests). */
+static gboolean
+server_reloads_safely (void)
+{
+  static gint  cached = -1;
+  const gchar *forced = g_getenv ("SPEECH_SETTINGS_RELOAD");
+  gchar       *out = NULL;
+  gchar       *argv[] = { (gchar *) "dpkg-query", (gchar *) "-W",
+                          (gchar *) "-f=${Version}", (gchar *) "speech-dispatcher", NULL };
+  gint         status = 0;
+
+  if (g_strcmp0 (forced, "hup") == 0)
+    return TRUE;
+  if (g_strcmp0 (forced, "restart") == 0)
+    return FALSE;
+  if (cached >= 0)
+    return cached;
+  cached = 0;
+  if (g_spawn_sync (NULL, argv, NULL, G_SPAWN_SEARCH_PATH | G_SPAWN_STDERR_TO_DEV_NULL,
+                    NULL, NULL, &out, NULL, &status, NULL)
+      && status == 0 && out != NULL && strstr (out, "+fix") != NULL)
+    cached = 1;
+  g_free (out);
+  return cached;
+}
+
+/* Restarts the server: its systemd user unit when it runs as one (the socket
+ * stays, the next client starts it again), else SIGTERM and the next client
+ * spawns a new one. Clients reconnect. */
+static gboolean
+server_restart (pid_t pid, GError **error)
+{
+  gchar *active[] = { (gchar *) "systemctl", (gchar *) "--user", (gchar *) "is-active",
+                      (gchar *) "--quiet", (gchar *) "speech-dispatcher.service", NULL };
+  gchar *restart[] = { (gchar *) "systemctl", (gchar *) "--user", (gchar *) "restart",
+                       (gchar *) "speech-dispatcher.service", NULL };
+  gint   status = 0;
+
+  if (g_spawn_sync (NULL, active, NULL, G_SPAWN_SEARCH_PATH | G_SPAWN_STDOUT_TO_DEV_NULL
+                    | G_SPAWN_STDERR_TO_DEV_NULL, NULL, NULL, NULL, NULL, &status, NULL)
+      && status == 0
+      && g_spawn_sync (NULL, restart, NULL, G_SPAWN_SEARCH_PATH | G_SPAWN_STDOUT_TO_DEV_NULL
+                       | G_SPAWN_STDERR_TO_DEV_NULL, NULL, NULL, NULL, NULL, &status, NULL)
+      && status == 0)
+    return TRUE;
+  if (kill (pid, SIGTERM) != 0)
+    {
+      gint errsv = errno;
+
+      g_set_error (error, G_FILE_ERROR, g_file_error_from_errno (errsv),
+                   "kill (%d, SIGTERM): %s", (int) pid, g_strerror (errsv));
+      return FALSE;
+    }
+  return TRUE;
+}
+
 /* Makes the running server read its configuration again. SIGHUP resets all
  * defaults to the built-in values before the file is read, and restarts the
- * output modules. Not an error when no server is running: the next one
+ * output modules; a server without our reload fixes is restarted instead
+ * (see above). Not an error when no server is running: the next one
  * reads the new file anyway. */
 gboolean
 speechd_server_reload (GError **error)
@@ -1164,6 +1225,9 @@ speechd_server_reload (GError **error)
     }
   g_free (comm_file);
   g_free (comm);
+
+  if (!server_reloads_safely ())
+    return server_restart ((pid_t) pid, error);
 
   if (kill ((pid_t) pid, SIGHUP) != 0)
     {
