@@ -680,24 +680,38 @@ speech_page_sync_homographs (SpeechPage *page)
 
   page->updating = TRUE;
   gtk_combo_box_text_remove_all (GTK_COMBO_BOX_TEXT (page->homographs_combo));
-  for (i = 0; i < G_N_ELEMENTS (homograph_modes); i++)
-    {
-      const gchar *id = homograph_modes[i].id;
-      gchar       *text;
+  /* "none" and "rules" (the first two) are not offered any more: the
+   * models decide better.  A configuration that still has one of them shows
+   * it as an extra entry until the user picks another */
+  {
+    guint pos = 0, active_mode = 2;
 
-      if (i >= 2 && !homograph_model_installed (id))
-        /* TRANSLATORS: a choice whose model is not downloaded yet; %s is the
-         * choice, it downloads when chosen */
-        text = g_strdup_printf (_("%s (downloads)"), _(homograph_modes[i].label));
-      else
-        text = g_strdup (_(homograph_modes[i].label));
-      gtk_combo_box_text_append (GTK_COMBO_BOX_TEXT (page->homographs_combo), id, text);
-      g_free (text);
-      if (value != NULL && g_ascii_strcasecmp (value, id) == 0)
-        active = i;
-    }
-  gtk_combo_box_set_active (GTK_COMBO_BOX (page->homographs_combo), active);
-  gtk_widget_set_tooltip_text (page->homographs_combo, _(homograph_modes[active].tip));
+    for (i = 0; i < G_N_ELEMENTS (homograph_modes); i++)
+      {
+        const gchar *id = homograph_modes[i].id;
+        gchar       *text;
+        gboolean     current = value != NULL && g_ascii_strcasecmp (value, id) == 0;
+
+        if (i < 2 && !current)
+          continue;
+        if (i >= 2 && !homograph_model_installed (id))
+          /* TRANSLATORS: a choice whose model is not downloaded yet; %s is the
+           * choice, it downloads when chosen */
+          text = g_strdup_printf (_("%s (downloads)"), _(homograph_modes[i].label));
+        else
+          text = g_strdup (_(homograph_modes[i].label));
+        gtk_combo_box_text_append (GTK_COMBO_BOX_TEXT (page->homographs_combo), id, text);
+        g_free (text);
+        if (current)
+          {
+            active = pos;
+            active_mode = i;
+          }
+        pos++;
+      }
+    gtk_combo_box_set_active (GTK_COMBO_BOX (page->homographs_combo), active);
+    gtk_widget_set_tooltip_text (page->homographs_combo, _(homograph_modes[active_mode].tip));
+  }
   if (gtk_widget_get_visible (page->homographs_label) != supported)
     {
       gtk_widget_set_visible (page->homographs_label, supported);
