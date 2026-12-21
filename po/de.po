@@ -383,7 +383,7 @@ msgstr ""
 "Die Regeln beachten die Nachbarwörter: висячий замо́к, у реки́. Kein Download."
 
 #: src/speech-page-synth.c:624
-msgid "Rules + RUAccent small model"
+msgid "Rules + RUAccent small"
 msgstr "Regeln + kleines RUAccent-Modell"
 
 #: src/speech-page-synth.c:625
@@ -395,7 +395,7 @@ msgstr ""
 "und für ё (все/всё): etwa 55 MB, schnell."
 
 #: src/speech-page-synth.c:627
-msgid "Rules + RUAccent large model"
+msgid "Rules + RUAccent large"
 msgstr "Regeln + großes RUAccent-Modell"
 
 #: src/speech-page-synth.c:628
@@ -988,7 +988,7 @@ msgstr "ru-tn-prolog"
 msgid "ru-tn-prolog (MIT), rules in SWI-Prolog. Fixes of rn do not apply."
 msgstr "ru-tn-prolog (MIT), Regeln in SWI-Prolog. Korrekturen von rn gelten nicht."
 
-msgid "ru-normalizr (Python)"
+msgid "ru-normalizr"
 msgstr "ru-normalizr (Python)"
 
 msgid "The Python original of rn: slower, about 50 MB of memory."

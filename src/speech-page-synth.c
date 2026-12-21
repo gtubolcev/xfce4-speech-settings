@@ -687,13 +687,13 @@ static const struct
     N_("A homograph gets its most frequent stress: за́мок, все.") },
   { "rules", N_("Rules"),
     N_("Rules read the neighbouring words: висячий замо́к, у реки́. No download.") },
-  { "tiny", N_("Rules + RUAccent small model"),
+  { "tiny", N_("Rules + RUAccent small"),
     N_("The rules, then the small RUAccent model for the other homographs "
        "and for ё (все/всё): about 55 MB, fast.") },
-  { "turbo", N_("Rules + RUAccent large model"),
+  { "turbo", N_("Rules + RUAccent large"),
     N_("The rules, then the large RUAccent model: about 380 MB, a little more "
        "accurate, slower.") },
-  { "silero", N_("Silero Stress model"),
+  { "silero", N_("Silero Stress"),
     N_("The Silero Stress model (MIT) decides the homographs from the context "
        "and stresses the words the dictionary lacks: about 53 MB. Needs "
        "libaudiocpp.") },
@@ -1085,7 +1085,7 @@ static const struct
        "dictionary (OpenCorpora, CC BY-SA 3.0). Fixes of rn do not apply.") },
   { "ru_tn_prolog", N_("ru-tn-prolog"),
     N_("ru-tn-prolog (MIT), rules in SWI-Prolog. Fixes of rn do not apply.") },
-  { "ru_normalizr", N_("ru-normalizr (Python)"),
+  { "ru_normalizr", N_("ru-normalizr"),
     N_("The Python original of rn: slower, about 50 MB of memory.") },
 };
 
