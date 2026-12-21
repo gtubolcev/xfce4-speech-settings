@@ -1186,6 +1186,9 @@ speech_page_free (gpointer data)
       speech_page_store_language (page, page->typed_language);
     }
   g_free (page->typed_language);
+  g_free (page->undo_before);
+  g_clear_pointer (&page->undo_stack, g_ptr_array_unref);
+  g_clear_pointer (&page->redo_stack, g_ptr_array_unref);
   speech_page_homographs_free (page);
 
   speech_page_apply (page);
@@ -1380,6 +1383,71 @@ speech_page_test_view_allocated (GtkWidget     *view,
 
 
 
+/* Undo for the test text: GtkTextView has none. Each user action keeps the
+ * text before it; typing within UNDO_MERGE_US is one step. */
+#define UNDO_MERGE_US (800 * 1000)
+#define UNDO_MAX 200
+
+static void
+speech_page_undo_begin (GtkTextBuffer *buffer,
+                        SpeechPage    *page)
+{
+  GtkTextIter start, end;
+
+  if (page->undoing)
+    return;
+  g_free (page->undo_before);
+  gtk_text_buffer_get_bounds (buffer, &start, &end);
+  page->undo_before = gtk_text_buffer_get_text (buffer, &start, &end, FALSE);
+}
+
+static void
+speech_page_undo_end (GtkTextBuffer *buffer,
+                      SpeechPage    *page)
+{
+  GtkTextIter start, end;
+  gchar      *now;
+  gint64      t = g_get_monotonic_time ();
+
+  if (page->undoing || page->undo_before == NULL)
+    return;
+  gtk_text_buffer_get_bounds (buffer, &start, &end);
+  now = gtk_text_buffer_get_text (buffer, &start, &end, FALSE);
+  if (g_strcmp0 (now, page->undo_before) != 0)
+    {
+      if (t - page->undo_time > UNDO_MERGE_US || page->undo_stack->len == 0)
+        {
+          g_ptr_array_add (page->undo_stack, page->undo_before);
+          page->undo_before = NULL;
+          if (page->undo_stack->len > UNDO_MAX)
+            g_ptr_array_remove_index (page->undo_stack, 0);
+        }
+      g_ptr_array_set_size (page->redo_stack, 0);
+      page->undo_time = t;
+    }
+  g_free (now);
+}
+
+static void
+speech_page_undo_step (SpeechPage *page,
+                       gboolean    redo)
+{
+  GtkTextBuffer *buffer = gtk_text_view_get_buffer (GTK_TEXT_VIEW (page->test_view));
+  GPtrArray     *from = redo ? page->redo_stack : page->undo_stack;
+  GPtrArray     *to = redo ? page->undo_stack : page->redo_stack;
+  gchar         *target;
+
+  if (from->len == 0)
+    return;
+  target = g_ptr_array_steal_index (from, from->len - 1);
+  g_ptr_array_add (to, speech_page_get_view_text (page));
+  page->undoing = TRUE;
+  gtk_text_buffer_set_text (buffer, target, -1);
+  page->undoing = FALSE;
+  page->undo_time = 0;
+  g_free (target);
+}
+
 /* Ctrl+Enter in the test text speaks it; Enter alone starts a new line */
 static gboolean
 speech_page_test_key_press (GtkWidget   *view,
@@ -1391,6 +1459,23 @@ speech_page_test_key_press (GtkWidget   *view,
     {
       speech_page_test_clicked (NULL, page);
       return GDK_EVENT_STOP;
+    }
+  if ((event->state & GDK_CONTROL_MASK) != 0 && (event->state & GDK_MOD1_MASK) == 0)
+    {
+      guint key = gdk_keyval_to_lower (event->keyval);
+      gboolean shift = (event->state & GDK_SHIFT_MASK) != 0;
+
+      /* the Cyrillic letters on the same keys: я = z, н = y */
+      if (key == GDK_KEY_z || key == GDK_KEY_Cyrillic_ya)
+        {
+          speech_page_undo_step (page, shift);
+          return GDK_EVENT_STOP;
+        }
+      if (key == GDK_KEY_y || key == GDK_KEY_Cyrillic_en)
+        {
+          speech_page_undo_step (page, TRUE);
+          return GDK_EVENT_STOP;
+        }
     }
   return GDK_EVENT_PROPAGATE;
 }
@@ -1859,6 +1944,16 @@ speech_page_new (void)
                                  "take \"+\" before a vowel as its stress: зам+ок."));
   g_signal_connect (page->test_view, "key-press-event",
                     G_CALLBACK (speech_page_test_key_press), page);
+  page->undo_stack = g_ptr_array_new_with_free_func (g_free);
+  page->redo_stack = g_ptr_array_new_with_free_func (g_free);
+  {
+    GtkTextBuffer *tb = gtk_text_view_get_buffer (GTK_TEXT_VIEW (page->test_view));
+
+    g_signal_connect (tb, "begin-user-action",
+                      G_CALLBACK (speech_page_undo_begin), page);
+    g_signal_connect (tb, "end-user-action",
+                      G_CALLBACK (speech_page_undo_end), page);
+  }
 
   scrolled = gtk_scrolled_window_new (NULL, NULL);
   gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scrolled),

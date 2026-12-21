@@ -112,6 +112,12 @@ typedef struct
   GtkWidget     *test_grid;
   /* the sentence put into test_view for a language, while the user keeps it */
   const gchar   *test_text;
+  /* Ctrl+Z in test_view: texts before the changes (the buffer has no undo) */
+  GPtrArray     *undo_stack;
+  GPtrArray     *redo_stack;
+  gchar         *undo_before;
+  gint64         undo_time;
+  gboolean       undoing;
 
   guint          save_id;
   guint          language_id;
