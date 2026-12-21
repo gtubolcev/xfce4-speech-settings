@@ -1629,9 +1629,11 @@ speech_page_new (void)
   label = gtk_label_new_with_mnemonic (_("_GPU"));
   gtk_label_set_mnemonic_widget (GTK_LABEL (label), page->gpu_switch);
   gtk_box_pack_start (GTK_BOX (page->gpu_box), label, FALSE, FALSE, 0);
-  /* the state below the switch, which may be hidden */
+  /* in the Engine row, under "Volume" (user, 2026-12-21) */
+  gtk_widget_set_margin_start (page->gpu_box, 12);
+  gtk_grid_attach (GTK_GRID (grid), page->gpu_box, 2, 4, 1, 1);
+  /* the state below, which may be hidden */
   hbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
-  gtk_box_pack_start (GTK_BOX (hbox), page->gpu_box, FALSE, FALSE, 0);
   gtk_box_pack_start (GTK_BOX (hbox), page->preload_check, FALSE, FALSE, 0);
   page->load_box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
   page->load_spinner = gtk_spinner_new ();
