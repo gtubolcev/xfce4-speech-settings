@@ -600,6 +600,40 @@ speech_page_sync_preload (SpeechPage *page)
  * and outputN.txt in a directory; no line means no copy */
 #define COPY_KEY "AudioCopyDir"
 
+/* the last directory is kept in the dialog's own file while the copy is off
+ * (and after a restart): switching it off removes the line from the module's
+ * configuration */
+static gchar *
+speech_page_copy_saved_dir (void)
+{
+  GKeyFile *kf = g_key_file_new ();
+  gchar    *path = g_build_filename (g_get_user_config_dir (),
+                                     "xfce4-speech-settings", "copy.ini", NULL);
+  gchar    *dir = NULL;
+
+  if (g_key_file_load_from_file (kf, path, G_KEY_FILE_NONE, NULL))
+    dir = g_key_file_get_string (kf, "copy", "Dir", NULL);
+  g_free (path);
+  g_key_file_free (kf);
+  return dir;
+}
+
+static void
+speech_page_copy_save_dir (const gchar *dir)
+{
+  GKeyFile *kf = g_key_file_new ();
+  gchar    *path = g_build_filename (g_get_user_config_dir (),
+                                     "xfce4-speech-settings", "copy.ini", NULL);
+  gchar    *parent = g_path_get_dirname (path);
+
+  g_key_file_set_string (kf, "copy", "Dir", dir);
+  if (g_mkdir_with_parents (parent, 0700) == 0)
+    g_key_file_save_to_file (kf, path, NULL);
+  g_free (parent);
+  g_free (path);
+  g_key_file_free (kf);
+}
+
 static void
 speech_page_sync_copy (SpeechPage *page)
 {
@@ -622,6 +656,14 @@ speech_page_sync_copy (SpeechPage *page)
   /* the field keeps the last directory while off */
   if (value != NULL && *value != '\0')
     gtk_entry_set_text (GTK_ENTRY (page->copy_entry), value);
+  else
+    {
+      gchar *saved = speech_page_copy_saved_dir ();
+
+      if (saved != NULL && *saved != '\0')
+        gtk_entry_set_text (GTK_ENTRY (page->copy_entry), saved);
+      g_free (saved);
+    }
   gtk_widget_set_visible (page->copy_box, supported && value != NULL && *value != '\0');
   page->updating = updating;
   g_free (value);
@@ -1231,6 +1273,8 @@ speech_page_copy_apply (SpeechPage *page)
       page->updating = FALSE;
     }
   gtk_widget_set_visible (page->copy_box, on);
+  if (dir != NULL)
+    speech_page_copy_save_dir (dir);
   speech_page_set_module_option (page, module, COPY_KEY, dir);
   g_free (dir);
   g_free (module);
