@@ -1751,12 +1751,15 @@ speech_page_new (void)
   page->load_spinner = gtk_spinner_new ();
   page->load_label = gtk_label_new (NULL);
   gtk_label_set_line_wrap (GTK_LABEL (page->load_label), TRUE);
-  gtk_label_set_max_width_chars (GTK_LABEL (page->load_label), 40);
+  gtk_label_set_max_width_chars (GTK_LABEL (page->load_label), 24);
   gtk_label_set_xalign (GTK_LABEL (page->load_label), 0.0);
   gtk_box_pack_start (GTK_BOX (page->load_box), page->load_spinner, FALSE, FALSE, 0);
   gtk_box_pack_start (GTK_BOX (page->load_box), page->load_label, TRUE, TRUE, 0);
   gtk_widget_set_no_show_all (page->load_box, TRUE);
-  gtk_box_pack_start (GTK_BOX (hbox), page->load_box, FALSE, FALSE, 0);
+  /* in the row of the check boxes, under the CPU/GPU switch (user, 2026-12-21) */
+  gtk_widget_set_margin_start (page->load_box, 12);
+  gtk_widget_set_valign (page->load_box, GTK_ALIGN_CENTER);
+  gtk_grid_attach (GTK_GRID (grid), page->load_box, 2, 5, 1, 1);
   gtk_grid_attach (GTK_GRID (grid), hbox, 1, 5, 1, 1);
   /* First start: the synthesizer chosen for the desktop's language is kept
    * loaded (the check box on); every other one is off until the user turns
