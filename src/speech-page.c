@@ -1607,15 +1607,22 @@ speech_page_new (void)
   speech_page_update_voices (page);
 
   page->preload_check =
-    gtk_check_button_new_with_mnemonic (_("_Keep the synthesizer loaded"));
+    gtk_check_button_new_with_mnemonic (_("_Load at start"));
   gtk_widget_set_tooltip_text (page->preload_check,
                                _("Load the synthesizer when the speech "
-                                 "server starts and keep it in memory: the "
-                                 "first message is spoken sooner. Otherwise "
-                                 "it is loaded when chosen here or with the "
-                                 "first message, and freed after five "
-                                 "minutes without speech."));
+                                 "server starts: the first message is "
+                                 "spoken sooner. Otherwise it is loaded "
+                                 "when chosen here or with the first "
+                                 "message."));
   gtk_widget_set_no_show_all (page->preload_check, TRUE);
+  page->keep_check =
+    gtk_check_button_new_with_mnemonic (_("_Keep loaded"));
+  gtk_widget_set_tooltip_text (page->keep_check,
+                               _("Keep the synthesizer in memory. Otherwise "
+                                 "it is freed after five minutes without "
+                                 "speech and loaded again with the next "
+                                 "message."));
+  gtk_widget_set_no_show_all (page->keep_check, TRUE);
   /* CPU or GPU; the tooltip names the runtime (speech_page_sync_gpu) */
   page->gpu_box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
   gtk_widget_set_halign (page->gpu_box, GTK_ALIGN_START);
@@ -1635,6 +1642,7 @@ speech_page_new (void)
   /* the state below, which may be hidden */
   hbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
   gtk_box_pack_start (GTK_BOX (hbox), page->preload_check, FALSE, FALSE, 0);
+  gtk_box_pack_start (GTK_BOX (hbox), page->keep_check, FALSE, FALSE, 0);
   page->load_box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
   page->load_spinner = gtk_spinner_new ();
   page->load_label = gtk_label_new (NULL);
@@ -1675,6 +1683,8 @@ speech_page_new (void)
   speech_page_sync_preload (page);
   g_signal_connect (page->preload_check, "toggled",
                     G_CALLBACK (speech_page_preload_toggled), page);
+  g_signal_connect (page->keep_check, "toggled",
+                    G_CALLBACK (speech_page_keep_toggled), page);
   speech_page_sync_gpu (page);
   g_signal_connect (page->gpu_switch, "notify::active",
                     G_CALLBACK (speech_page_gpu_toggled), page);

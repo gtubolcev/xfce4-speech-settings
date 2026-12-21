@@ -212,19 +212,20 @@ msgid "Voice _type:"
 msgstr "Stimmty_p:"
 
 #: src/speech-page.c:1610
-msgid "_Keep the synthesizer loaded"
-msgstr "Synthesizer geladen _halten"
+msgid "_Load at start"
+msgstr "Beim Start _laden"
 
 #: src/speech-page.c:1612
-msgid ""
-"Load the synthesizer when the speech server starts and keep it in memory: "
-"the first message is spoken sooner. Otherwise it is loaded when chosen here "
-"or with the first message, and freed after five minutes without speech."
-msgstr ""
-"Den Synthesizer beim Start des Sprachservers laden und im Speicher halten: "
-"Die erste Meldung wird schneller gesprochen. Sonst wird er geladen, wenn er "
-"hier gewählt wird oder mit der ersten Meldung, und nach fünf Minuten ohne "
-"Sprachausgabe freigegeben."
+msgid "Load the synthesizer when the speech server starts: the first message is spoken sooner. Otherwise it is loaded when chosen here or with the first message."
+msgstr "Den Synthesizer beim Start des Sprachservers laden: Die erste Meldung wird schneller gesprochen. Sonst wird er geladen, wenn er hier gewählt wird oder mit der ersten Meldung."
+
+#: src/speech-page.c:1620
+msgid "_Keep loaded"
+msgstr "Geladen _halten"
+
+#: src/speech-page.c:1622
+msgid "Keep the synthesizer in memory. Otherwise it is freed after five minutes without speech and loaded again with the next message."
+msgstr "Den Synthesizer im Speicher halten. Sonst wird er nach fünf Minuten ohne Sprachausgabe freigegeben und mit der nächsten Meldung wieder geladen."
 
 #. TRANSLATORS: the processor, left of the switch to the graphics card
 #: src/speech-page.c:1623

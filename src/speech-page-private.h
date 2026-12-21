@@ -64,6 +64,7 @@ typedef struct
   GtkWidget     *voice_type_label;
   GtkWidget     *voice_type_combo;
   GtkWidget     *preload_check;
+  GtkWidget     *keep_check;
   /* runs the synthesizer's "-vulkan-rs" variant, which the menu hides */
   GtkWidget     *gpu_box;           /* "CPU [switch] GPU" */
   GtkWidget     *gpu_switch;        /* on: the -vulkan-rs variant */
@@ -219,6 +220,8 @@ gboolean speech_page_copy_entry_focus_out (GtkWidget  *entry,
                                            SpeechPage *page);
 void speech_page_copy_browse (GtkButton  *button,
                               SpeechPage *page);
+void speech_page_keep_toggled (GtkToggleButton *button,
+                               SpeechPage      *page);
 void speech_page_preload_toggled (GtkToggleButton *button,
                                   SpeechPage      *page);
 

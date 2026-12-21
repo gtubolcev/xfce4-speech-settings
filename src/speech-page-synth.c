@@ -88,8 +88,8 @@ speech_page_set_module_option (SpeechPage  *page,
 
 /* Our modules load their model with the first message and free it after
  * some minutes without speech. "<Module>Preload" loads it when the module
- * starts, "<Module>IdleTimeout 0" keeps it. The check box shows and sets
- * them for the selected synthesizer. A synthesizer that no language uses
+ * starts, "<Module>IdleTimeout 0" keeps it. Two check boxes, "Load at start"
+ * and "Keep loaded", show and set them for the selected synthesizer. A synthesizer that no language uses
  * any more has them parked in the dialog's own file, so its model takes no
  * memory, and gets them back when it is chosen again. */
 
@@ -106,6 +106,12 @@ static gboolean
 speech_page_option_on (const gchar *value)
 {
   return value != NULL && *value != '\0' && strcmp (value, "0") != 0;
+}
+
+static gboolean
+speech_page_idle_keeps (const gchar *value)
+{
+  return value != NULL && strcmp (value, "0") == 0;
 }
 
 /* The value of "<Module>Preload": sd_sherpa-onnx has many models and
@@ -167,16 +173,22 @@ speech_page_park_preloads (SpeechPage *page)
       gchar       *key = speech_page_module_key (module, "Preload");
       gchar       *idle_key = speech_page_module_key (module, "IdleTimeout");
       gchar       *value = NULL;
+      gchar       *cur_idle = NULL;
       gboolean     in_use = speech_page_array_has (used, module);
+      gboolean     active;
 
       if (speechd_module_has_option (module, key))
         value = speechd_module_get_option (module, key);
+      if (speechd_module_has_option (module, idle_key))
+        cur_idle = speechd_module_get_option (module, idle_key);
+      active = speech_page_option_on (value) || speech_page_idle_keeps (cur_idle);
 
-      if (!in_use && speech_page_option_on (value))
+      if (!in_use && active)
         {
           gchar *idle = speechd_module_get_option (module, idle_key);
 
-          g_key_file_set_string (parked, module, "Preload", value);
+          if (value != NULL)
+            g_key_file_set_string (parked, module, "Preload", value);
           if (idle != NULL)
             g_key_file_set_string (parked, module, "IdleTimeout", idle);
           speech_page_set_module_option (page, module, key, NULL);
@@ -184,7 +196,7 @@ speech_page_park_preloads (SpeechPage *page)
           changed = TRUE;
           g_free (idle);
         }
-      else if (in_use && !speech_page_option_on (value)
+      else if (in_use && !active
                && g_key_file_has_group (parked, module))
         {
           gchar *saved = g_key_file_get_string (parked, module, "Preload", NULL);
@@ -192,16 +204,16 @@ speech_page_park_preloads (SpeechPage *page)
                                                NULL);
 
           if (speech_page_option_on (saved))
-            {
-              speech_page_set_module_option (page, module, key, saved);
-              speech_page_set_module_option (page, module, idle_key, idle);
-            }
+            speech_page_set_module_option (page, module, key, saved);
+          if (speech_page_idle_keeps (idle))
+            speech_page_set_module_option (page, module, idle_key, idle);
           g_key_file_remove_group (parked, module, NULL);
           changed = TRUE;
           g_free (idle);
           g_free (saved);
         }
 
+      g_free (cur_idle);
       g_free (value);
       g_free (idle_key);
       g_free (key);
@@ -524,6 +536,7 @@ speech_page_sync_preload_full (SpeechPage *page,
   gchar   *key = NULL;
   gboolean supported = FALSE;
   gboolean on = FALSE;
+  gboolean keep = FALSE;
 
   if (module != NULL && *module != '\0')
     {
@@ -545,6 +558,14 @@ speech_page_sync_preload_full (SpeechPage *page,
           g_free (wanted);
         }
       g_free (value);
+      {
+        gchar *idle_key = speech_page_module_key (module, "IdleTimeout");
+        gchar *idle = speechd_module_get_option (module, idle_key);
+
+        keep = speech_page_idle_keeps (idle);
+        g_free (idle);
+        g_free (idle_key);
+      }
     }
 
   if (page->preload_check != NULL)
@@ -556,6 +577,9 @@ speech_page_sync_preload_full (SpeechPage *page,
       gtk_widget_set_visible (page->preload_check, supported);
       gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (page->preload_check),
                                     on);
+      gtk_widget_set_visible (page->keep_check, supported);
+      gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (page->keep_check),
+                                    keep);
       page->updating = updating;
     }
 
@@ -1289,7 +1313,7 @@ speech_page_preload_toggled (GtkToggleButton *button,
                              SpeechPage      *page)
 {
   gchar *module;
-  gchar *key, *idle_key;
+  gchar *key;
 
   if (page->updating)
     return;
@@ -1302,27 +1326,47 @@ speech_page_preload_toggled (GtkToggleButton *button,
     }
 
   key = speech_page_module_key (module, "Preload");
-  idle_key = speech_page_module_key (module, "IdleTimeout");
   if (gtk_toggle_button_get_active (button))
     {
       gchar *value = speech_page_preload_value (page, module);
 
       if (value != NULL)
-        {
-          speech_page_set_module_option (page, module, key, value);
-          speech_page_set_module_option (page, module, idle_key, "0");
-        }
+        speech_page_set_module_option (page, module, key, value);
       g_free (value);
     }
   else
+    speech_page_set_module_option (page, module, key, NULL);
+  speech_page_unpark (module);
+
+  g_free (key);
+  g_free (module);
+
+  speech_page_sync_preload (page);
+}
+
+void
+speech_page_keep_toggled (GtkToggleButton *button,
+                          SpeechPage      *page)
+{
+  gchar *module;
+  gchar *idle_key;
+
+  if (page->updating)
+    return;
+
+  module = speech_page_get_module (page);
+  if (module == NULL || *module == '\0')
     {
-      speech_page_set_module_option (page, module, key, NULL);
-      speech_page_set_module_option (page, module, idle_key, NULL);
+      g_free (module);
+      return;
     }
+
+  idle_key = speech_page_module_key (module, "IdleTimeout");
+  speech_page_set_module_option (page, module, idle_key,
+                                 gtk_toggle_button_get_active (button) ? "0" : NULL);
   speech_page_unpark (module);
 
   g_free (idle_key);
-  g_free (key);
   g_free (module);
 
   speech_page_sync_preload (page);

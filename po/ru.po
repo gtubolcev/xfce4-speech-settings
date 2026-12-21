@@ -213,18 +213,20 @@ msgid "Voice _type:"
 msgstr "_Тип голоса:"
 
 #: src/speech-page.c:1610
-msgid "_Keep the synthesizer loaded"
-msgstr "_Держать синтезатор загруженным"
+msgid "_Load at start"
+msgstr "_Загружать при запуске"
 
 #: src/speech-page.c:1612
-msgid ""
-"Load the synthesizer when the speech server starts and keep it in memory: "
-"the first message is spoken sooner. Otherwise it is loaded when chosen here "
-"or with the first message, and freed after five minutes without speech."
-msgstr ""
-"Загружать синтезатор при запуске речевого сервера и держать его в памяти: "
-"первое сообщение прозвучит быстрее. Иначе он загружается, когда его выбирают "
-"здесь или с первым сообщением, и выгружается после пяти минут без речи."
+msgid "Load the synthesizer when the speech server starts: the first message is spoken sooner. Otherwise it is loaded when chosen here or with the first message."
+msgstr "Загружать синтезатор при запуске речевого сервера: первое сообщение прозвучит быстрее. Иначе он загружается, когда его выбирают здесь или с первым сообщением."
+
+#: src/speech-page.c:1620
+msgid "_Keep loaded"
+msgstr "_Держать загруженным"
+
+#: src/speech-page.c:1622
+msgid "Keep the synthesizer in memory. Otherwise it is freed after five minutes without speech and loaded again with the next message."
+msgstr "Держать синтезатор в памяти. Иначе он выгружается после пяти минут без речи и загружается снова со следующим сообщением."
 
 #. TRANSLATORS: the processor, left of the switch to the graphics card
 #: src/speech-page.c:1623
