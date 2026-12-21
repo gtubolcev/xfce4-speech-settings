@@ -297,8 +297,8 @@ msgid "Cancel"
 msgstr "Abbrechen"
 
 #: src/speech-page.c:1752
-msgid "Save a cop_y of the speech to files"
-msgstr "Eine _Kopie der Sprachausgabe in Dateien speichern"
+msgid "Save to _file:"
+msgstr "In _Datei speichern:"
 
 #: src/speech-page.c:1754
 msgid ""

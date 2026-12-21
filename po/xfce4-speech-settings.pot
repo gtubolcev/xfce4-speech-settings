@@ -282,7 +282,7 @@ msgid "Cancel"
 msgstr ""
 
 #: src/speech-page.c:1752
-msgid "Save a cop_y of the speech to files"
+msgid "Save to _file:"
 msgstr ""
 
 #: src/speech-page.c:1754

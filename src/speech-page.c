@@ -1790,8 +1790,10 @@ speech_page_new (void)
 
   /* text normalization (numbers, stress, ...) is always on: the modules
    * do it unless their configuration says "no", for debugging */
+  GtkWidget *copy_row;
+
   page->copy_check =
-    gtk_check_button_new_with_mnemonic (_("Save a cop_y of the speech to files"));
+    gtk_check_button_new_with_mnemonic (_("Save to _file:"));
   gtk_widget_set_tooltip_text (page->copy_check,
                                _("For debugging: while it speaks, the selected "
                                  "synthesizer also writes each message to "
@@ -1800,26 +1802,28 @@ speech_page_new (void)
                                  "after numbers and stress, to output1.txt "
                                  "and so on."));
   gtk_widget_set_no_show_all (page->copy_check, TRUE);
-  gtk_grid_attach (GTK_GRID (grid), page->copy_check, 1, 6, 1, 1);
+  /* the check box, the path and "Browse" in one row */
+  copy_row = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
+  gtk_box_pack_start (GTK_BOX (copy_row), page->copy_check, FALSE, FALSE, 0);
+  gtk_grid_attach (GTK_GRID (grid), copy_row, 1, 6, 1, 1);
   g_signal_connect (page->copy_check, "toggled",
                     G_CALLBACK (speech_page_copy_toggled), page);
   {
     GtkWidget *browse;
 
     page->copy_box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-    gtk_widget_set_margin_start (page->copy_box, 24);
     page->copy_entry = gtk_entry_new ();
     gtk_entry_set_text (GTK_ENTRY (page->copy_entry), COPY_DEFAULT_DIR);
-    gtk_widget_set_hexpand (page->copy_entry, TRUE);
+    gtk_entry_set_width_chars (GTK_ENTRY (page->copy_entry), 24);
     gtk_widget_set_tooltip_text (page->copy_entry,
                                  _("A full path or ~/...; the folder is created "
                                    "when needed. Enter or leaving the field saves it."));
-    gtk_box_pack_start (GTK_BOX (page->copy_box), page->copy_entry, TRUE, TRUE, 0);
+    gtk_box_pack_start (GTK_BOX (page->copy_box), page->copy_entry, FALSE, FALSE, 0);
     browse = gtk_button_new_with_mnemonic (_("_Browse…"));
     gtk_box_pack_start (GTK_BOX (page->copy_box), browse, FALSE, FALSE, 0);
     gtk_widget_show_all (page->copy_box);
     gtk_widget_set_no_show_all (page->copy_box, TRUE);
-    gtk_grid_attach (GTK_GRID (grid), page->copy_box, 1, 7, 1, 1);
+    gtk_box_pack_start (GTK_BOX (copy_row), page->copy_box, FALSE, FALSE, 0);
     g_signal_connect (page->copy_entry, "activate",
                       G_CALLBACK (speech_page_copy_entry_activate), page);
     g_signal_connect (page->copy_entry, "focus-out-event",

@@ -298,8 +298,8 @@ msgid "Cancel"
 msgstr "Отмена"
 
 #: src/speech-page.c:1752
-msgid "Save a cop_y of the speech to files"
-msgstr "Сохранять _копию речи в файлы"
+msgid "Save to _file:"
+msgstr "Сохранять в _файл:"
 
 #: src/speech-page.c:1754
 msgid ""
@@ -308,7 +308,7 @@ msgid ""
 "text the voice got, after numbers and stress, to output1.txt and so on."
 msgstr ""
 "Для отладки: выбранный синтезатор, произнося, ещё и записывает каждое "
-"сообщение в output1.wav, output2.wav и так далее в папке ниже, а текст, "
+"сообщение в output1.wav, output2.wav и так далее в папке из поля рядом, а текст, "
 "который получил голос (после чисел и ударений), — в output1.txt и так далее."
 
 #: src/speech-page.c:1773
