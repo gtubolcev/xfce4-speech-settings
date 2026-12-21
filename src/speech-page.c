@@ -372,18 +372,22 @@ speech_page_ellipsize_combo (GtkWidget *combo)
 
 
 static void
-speech_page_grid_add (GtkWidget   *grid,
-                      gint         row,
-                      const gchar *text,
-                      GtkWidget   *widget)
+speech_page_grid_add_at (GtkWidget   *grid,
+                         gint         column,
+                         gint         row,
+                         const gchar *text,
+                         GtkWidget   *widget)
 {
   GtkWidget *label;
 
   label = gtk_label_new_with_mnemonic (text);
   gtk_label_set_xalign (GTK_LABEL (label), 0.0);
-  gtk_size_group_add_widget (label_size_group, label);
+  if (column == 0)
+    gtk_size_group_add_widget (label_size_group, label);
+  else
+    gtk_widget_set_margin_start (label, 12);
   gtk_label_set_mnemonic_widget (GTK_LABEL (label), widget);
-  gtk_grid_attach (GTK_GRID (grid), label, 0, row, 1, 1);
+  gtk_grid_attach (GTK_GRID (grid), label, column, row, 1, 1);
 
   /* natural width, left-aligned: a full-width combo looks huge */
   gtk_widget_set_halign (widget, GTK_IS_COMBO_BOX (widget)
@@ -395,7 +399,16 @@ speech_page_grid_add (GtkWidget   *grid,
       speech_page_ellipsize_combo (widget);
       gtk_size_group_add_widget (combo_size_group, widget);
     }
-  gtk_grid_attach (GTK_GRID (grid), widget, 1, row, 1, 1);
+  gtk_grid_attach (GTK_GRID (grid), widget, column + 1, row, 1, 1);
+}
+
+static void
+speech_page_grid_add (GtkWidget   *grid,
+                      gint         row,
+                      const gchar *text,
+                      GtkWidget   *widget)
+{
+  speech_page_grid_add_at (grid, 0, row, text, widget);
 }
 
 
@@ -1714,7 +1727,8 @@ speech_page_new (void)
 
   page->capital_combo =
     speech_page_combo_new (capital_modes, G_N_ELEMENTS (capital_modes));
-  speech_page_grid_add (grid, 1, _("_Capital letters:"), page->capital_combo);
+  /* short entries: punctuation and capital letters share a row */
+  speech_page_grid_add_at (grid, 2, 0, _("_Capital letters:"), page->capital_combo);
   speech_page_bind_choice (page, page->capital_combo,
                            "DefaultCapLetRecognition", capital_modes,
                            G_N_ELEMENTS (capital_modes), "none");
@@ -1722,7 +1736,7 @@ speech_page_new (void)
   /* the audio output goes with the reading settings: one frame less */
   page->audio_combo =
     speech_page_combo_new (audio_methods, G_N_ELEMENTS (audio_methods));
-  speech_page_grid_add (grid, 2, _("_Output:"), page->audio_combo);
+  speech_page_grid_add (grid, 1, _("_Output:"), page->audio_combo);
   speech_page_bind_choice (page, page->audio_combo, "AudioOutputMethod",
                            audio_methods, G_N_ELEMENTS (audio_methods), "");
 
@@ -1732,11 +1746,11 @@ speech_page_new (void)
   gtk_label_set_xalign (GTK_LABEL (page->homographs_label), 0.0);
   gtk_size_group_add_widget (label_size_group, page->homographs_label);
   gtk_label_set_mnemonic_widget (GTK_LABEL (page->homographs_label), page->homographs_combo);
-  gtk_grid_attach (GTK_GRID (grid), page->homographs_label, 0, 3, 1, 1);
+  gtk_grid_attach (GTK_GRID (grid), page->homographs_label, 0, 2, 1, 1);
   gtk_widget_set_halign (page->homographs_combo, GTK_ALIGN_FILL);
   speech_page_ellipsize_combo (page->homographs_combo);
   gtk_size_group_add_widget (combo_size_group, page->homographs_combo);
-  gtk_grid_attach (GTK_GRID (grid), page->homographs_combo, 1, 3, 1, 1);
+  gtk_grid_attach (GTK_GRID (grid), page->homographs_combo, 1, 2, 1, 1);
   gtk_widget_set_no_show_all (page->homographs_label, TRUE);
   gtk_widget_set_no_show_all (page->homographs_combo, TRUE);
   g_signal_connect (page->homographs_combo, "changed",
