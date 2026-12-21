@@ -1805,15 +1805,34 @@ speech_page_new (void)
 
   page->punctuation_combo =
     speech_page_combo_new (punctuation_modes, G_N_ELEMENTS (punctuation_modes));
-  speech_page_grid_add (grid, 0, _("P_unctuation:"), page->punctuation_combo);
   speech_page_bind_choice (page, page->punctuation_combo,
                            "DefaultPunctuationMode", punctuation_modes,
                            G_N_ELEMENTS (punctuation_modes), "none");
 
   page->capital_combo =
     speech_page_combo_new (capital_modes, G_N_ELEMENTS (capital_modes));
-  /* short entries: punctuation and capital letters share a row */
-  speech_page_grid_add_at (grid, 2, 0, _("_Capital letters:"), page->capital_combo);
+  /* short entries: punctuation and capital letters share one row, in the
+   * width of the menus below (user, 2026-12-21) */
+  {
+    GtkWidget *label = gtk_label_new_with_mnemonic (_("P_unctuation:"));
+    GtkWidget *cap_label = gtk_label_new_with_mnemonic (_("_Capital letters:"));
+    GtkWidget *row = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
+
+    gtk_label_set_xalign (GTK_LABEL (label), 0.0);
+    gtk_label_set_mnemonic_widget (GTK_LABEL (label), page->punctuation_combo);
+    gtk_size_group_add_widget (label_size_group, label);
+    gtk_label_set_mnemonic_widget (GTK_LABEL (cap_label), page->capital_combo);
+    gtk_widget_set_margin_start (cap_label, 6);
+    speech_page_ellipsize_combo (page->punctuation_combo);
+    speech_page_ellipsize_combo (page->capital_combo);
+    gtk_widget_set_hexpand (page->punctuation_combo, TRUE);
+    gtk_widget_set_hexpand (page->capital_combo, TRUE);
+    gtk_box_pack_start (GTK_BOX (row), page->punctuation_combo, TRUE, TRUE, 0);
+    gtk_box_pack_start (GTK_BOX (row), cap_label, FALSE, FALSE, 0);
+    gtk_box_pack_start (GTK_BOX (row), page->capital_combo, TRUE, TRUE, 0);
+    gtk_grid_attach (GTK_GRID (grid), label, 0, 0, 1, 1);
+    gtk_grid_attach (GTK_GRID (grid), row, 1, 0, 1, 1);
+  }
   speech_page_bind_choice (page, page->capital_combo,
                            "DefaultCapLetRecognition", capital_modes,
                            G_N_ELEMENTS (capital_modes), "none");
