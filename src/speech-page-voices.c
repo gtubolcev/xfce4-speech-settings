@@ -61,10 +61,12 @@ const Choice speech_page_voice_types[N_VOICE_TYPES] =
 
 /* modules Speech Dispatcher always adds itself, not a real choice, and the
  * legacy engines, whose voices are no choice next to the others: eSpeak
- * (user, 2026-11-11), Festival, Flite and Pico (user, 2026-11-12) */
+ * (user, 2026-11-11), Festival, Flite and Pico (user, 2026-11-12); and
+ * Vosk TTS, whose author seems to have dropped the project (user,
+ * 2026-12-21): the code stays, the lists do not show it */
 static const gchar *hidden_modules[] = { "dummy", "espeak-ng-fallback",
                                          "espeak", "espeak-ng", "festival",
-                                         "flite", "pico", NULL };
+                                         "flite", "pico", "vosk", NULL };
 
 static gboolean
 speech_page_same_language (const gchar *a,
