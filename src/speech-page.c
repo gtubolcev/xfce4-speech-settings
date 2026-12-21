@@ -1739,8 +1739,14 @@ speech_page_new (void)
   gtk_grid_attach (GTK_GRID (grid), page->gpu_box, 2, 4, 1, 1);
   /* the state below, which may be hidden */
   hbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
-  gtk_box_pack_start (GTK_BOX (hbox), page->preload_check, FALSE, FALSE, 0);
-  gtk_box_pack_start (GTK_BOX (hbox), page->keep_check, FALSE, FALSE, 0);
+  {
+    /* the two check boxes side by side (user, 2026-12-21) */
+    GtkWidget *checks = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 18);
+
+    gtk_box_pack_start (GTK_BOX (checks), page->preload_check, FALSE, FALSE, 0);
+    gtk_box_pack_start (GTK_BOX (checks), page->keep_check, FALSE, FALSE, 0);
+    gtk_box_pack_start (GTK_BOX (hbox), checks, FALSE, FALSE, 0);
+  }
   page->load_box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
   page->load_spinner = gtk_spinner_new ();
   page->load_label = gtk_label_new (NULL);
