@@ -1937,12 +1937,13 @@ speech_page_new (void)
     gtk_widget_set_tooltip_text (page->copy_entry,
                                  _("A full path or ~/...; the folder is created "
                                    "when needed. Enter or leaving the field saves it."));
-    gtk_box_pack_start (GTK_BOX (page->copy_box), page->copy_entry, FALSE, FALSE, 0);
+    gtk_box_pack_start (GTK_BOX (page->copy_box), page->copy_entry, TRUE, TRUE, 0);
     browse = gtk_button_new_with_mnemonic (_("_Browse…"));
     gtk_box_pack_start (GTK_BOX (page->copy_box), browse, FALSE, FALSE, 0);
     gtk_widget_show_all (page->copy_box);
     gtk_widget_set_no_show_all (page->copy_box, TRUE);
-    gtk_box_pack_start (GTK_BOX (copy_row), page->copy_box, FALSE, FALSE, 0);
+    /* the path takes the free width, so "Browse" ends at the right edge */
+    gtk_box_pack_start (GTK_BOX (copy_row), page->copy_box, TRUE, TRUE, 0);
     g_signal_connect (page->copy_entry, "activate",
                       G_CALLBACK (speech_page_copy_entry_activate), page);
     g_signal_connect (page->copy_entry, "focus-out-event",
