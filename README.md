@@ -14,7 +14,7 @@ the same dialog in plain GTK 3, for other desktops.
 It edits `~/.config/speech-dispatcher/speechd.conf` in place, keeping comments, and
 makes the running speech-dispatcher reload it.
 
-Modern neural voices (Supertonic, Vosk TTS, Russian Kokoro …) for speech-dispatcher
+Modern neural voices (Supertonic, Russian Kokoro …) for speech-dispatcher
 are in [linux-tts](https://github.com/gtubolcev/linux-tts).
 
 ## Install
