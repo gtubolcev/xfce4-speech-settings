@@ -345,6 +345,10 @@ piper_add_voice (Installer   *in,
       || english == NULL || files == NULL)
     return FALSE;
 
+  /* left out for now: not good enough (user, 2026-12-22) */
+  if (strcmp (key, "de_DE-eva_k-x_low") == 0)
+    return FALSE;
+
   onnx_name = g_strdup_printf ("/%s.onnx", key);
   config_name = g_strdup_printf ("/%s.onnx.json", key);
   members = json_object_get_members (files);
