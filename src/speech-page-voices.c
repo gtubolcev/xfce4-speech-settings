@@ -1283,6 +1283,54 @@ speech_page_find_voice (SpeechPage  *page,
 
 
 
+/* The list under the field is as wide as the minimum width of its cells,
+ * and cut names there cannot be told apart ("thorsten_emotional-medium-
+ * sleepy" and "-whisper"): make the cells as wide as the longest name.
+ * Only a name longer than the limit is cut, in the middle. */
+static void
+speech_page_fit_voice_names (GtkComboBox *combo)
+{
+  GtkTreeModel *model = gtk_combo_box_get_model (combo);
+  GtkTreeIter   iter;
+  GList        *cells, *l;
+  gint          width = 0;
+  gboolean      valid;
+
+  for (valid = gtk_tree_model_get_iter_first (model, &iter); valid;
+       valid = gtk_tree_model_iter_next (model, &iter))
+    {
+      PangoLayout *layout;
+      gchar       *text;
+      gint         w;
+
+      /* column 0 of a GtkComboBoxText is the shown text */
+      gtk_tree_model_get (model, &iter, 0, &text, -1);
+      layout = gtk_widget_create_pango_layout (GTK_WIDGET (combo), text);
+      pango_layout_get_pixel_size (layout, &w, NULL);
+      width = MAX (width, w);
+      g_object_unref (layout);
+      g_free (text);
+    }
+
+  cells = gtk_cell_layout_get_cells (GTK_CELL_LAYOUT (combo));
+  for (l = cells; l != NULL; l = l->next)
+    {
+      gint xpad;
+
+      if (!GTK_IS_CELL_RENDERER_TEXT (l->data))
+        continue;
+      gtk_cell_renderer_get_padding (l->data, &xpad, NULL);
+      g_object_set (l->data, "ellipsize", PANGO_ELLIPSIZE_MIDDLE,
+                    "max-width-chars", -1,
+                    "width", width > 0 ? MIN (width + 2 * xpad, 560) : -1,
+                    NULL);
+    }
+  g_list_free (cells);
+  gtk_widget_queue_resize (GTK_WIDGET (combo));
+}
+
+
+
 /* Lists the voices the selected synthesizer has for the selected language
  * and selects the one it speaks with: the voice set in its configuration,
  * else the one the voice type selects. Synthesizers without a voice setting
@@ -1379,14 +1427,7 @@ speech_page_update_voices (SpeechPage *page)
                                  _("The voice for this language, kept in the "
                                    "synthesizer's settings"));
 
-  {
-    /* a name too long for the field: the tooltip shows it whole */
-    gchar *shown = gtk_combo_box_text_get_active_text (combo);
-
-    if (shown != NULL && g_utf8_strlen (shown, -1) > 32)
-      gtk_widget_set_tooltip_text (page->voice_combo, shown);
-    g_free (shown);
-  }
+  speech_page_fit_voice_names (GTK_COMBO_BOX (combo));
 
   /* only the synthesizers without a voice setting need the voice type */
   gtk_widget_set_visible (page->voice_type_label,

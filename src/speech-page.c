@@ -1695,17 +1695,6 @@ speech_page_new (void)
     g_object_unref (css);
   }
   speech_page_grid_add (grid, 2, _("_Voice:"), page->voice_combo);
-  {
-    /* voices of one model differ at the end of their long names
-     * ("thorsten_emotional-medium-sleepy"): cut the middle */
-    GList *cells = gtk_cell_layout_get_cells (GTK_CELL_LAYOUT (page->voice_combo));
-    GList *l;
-
-    for (l = cells; l != NULL; l = l->next)
-      if (GTK_IS_CELL_RENDERER_TEXT (l->data))
-        g_object_set (l->data, "ellipsize", PANGO_ELLIPSIZE_MIDDLE, NULL);
-    g_list_free (cells);
-  }
   g_signal_connect (page->voice_combo, "changed",
                     G_CALLBACK (speech_page_voice_changed), page);
 
