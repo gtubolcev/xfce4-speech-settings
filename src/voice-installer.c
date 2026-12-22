@@ -44,6 +44,7 @@
 #include <gdk/gdkx.h>
 #endif
 
+#include "lang-names.h"
 #include "voice-installer-private.h"
 
 /* the list is fetched again after a week */
@@ -549,7 +550,22 @@ installer_fill_languages (Installer *in)
   wanted = g_ascii_strdown (in->language != NULL ? in->language : "", -1);
   wanted[strcspn (wanted, "-_")] = '\0';
   if (!gtk_combo_box_set_active_id (GTK_COMBO_BOX (combo), wanted))
-    gtk_combo_box_set_active (GTK_COMBO_BOX (combo), 0);
+    {
+      if (*wanted == '\0')
+        gtk_combo_box_set_active (GTK_COMBO_BOX (combo), 0);
+      else
+        {
+          /* an empty list that says so, not the voices of other languages */
+          gchar *language = lang_names_language (wanted, wanted);
+          gchar *text = g_strdup_printf (_("%s: nothing for this language yet"),
+                                         language);
+
+          gtk_combo_box_text_append (combo, wanted, text);
+          gtk_combo_box_set_active_id (GTK_COMBO_BOX (combo), wanted);
+          g_free (text);
+          g_free (language);
+        }
+    }
   g_free (wanted);
   g_hash_table_unref (names);
 }

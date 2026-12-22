@@ -1003,3 +1003,8 @@ msgstr "Dieser Normalisierer ist nicht installiert. Installieren Sie sein Paket 
 
 msgid "_Normalizer:"
 msgstr "_Normalisierer:"
+
+#: src/voice-installer.c
+#, c-format
+msgid "%s: nothing for this language yet"
+msgstr "%s: für diese Sprache gibt es noch nichts"

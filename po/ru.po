@@ -1014,3 +1014,8 @@ msgstr "Этот нормализатор не установлен. Устан�
 
 msgid "_Normalizer:"
 msgstr "_Нормализатор:"
+
+#: src/voice-installer.c
+#, c-format
+msgid "%s: nothing for this language yet"
+msgstr "%s: для этого языка пока ничего нет"
