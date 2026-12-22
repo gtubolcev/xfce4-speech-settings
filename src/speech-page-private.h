@@ -168,6 +168,7 @@ void speech_page_store_module (SpeechPage  *page,
 void speech_page_fill_modules (SpeechPage *page);
 void speech_page_fill_languages (SpeechPage *page);
 void speech_page_load_voices (SpeechPage *page);
+void speech_page_voice_popup_shown (GtkComboBox *combo);
 void speech_page_retry_if_empty (SpeechPage *page);
 gchar *speech_page_get_module (SpeechPage *page);
 gchar *speech_page_get_language (SpeechPage *page);

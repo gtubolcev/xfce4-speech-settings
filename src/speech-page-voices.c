@@ -1283,10 +1283,104 @@ speech_page_find_voice (SpeechPage  *page,
 
 
 
-/* The list under the field is as wide as the minimum width of its cells,
- * and cut names there cannot be told apart ("thorsten_emotional-medium-
- * sleepy" and "-whisper"): make the cells as wide as the longest name.
- * Only a name longer than the limit is cut, in the middle. */
+/* The widest voice name shown whole, in pixels; a longer one is cut in the
+ * middle and its tooltip has all of it */
+#define VOICE_NAME_WIDTH 440
+
+
+
+static gint
+speech_page_text_width (GtkWidget   *widget,
+                        const gchar *text)
+{
+  PangoLayout *layout = gtk_widget_create_pango_layout (widget, text);
+  gint         width;
+
+  pango_layout_get_pixel_size (layout, &width, NULL);
+  g_object_unref (layout);
+
+  return width;
+}
+
+
+
+/* a row of the list under the field: the whole name, if it is cut */
+static gboolean
+speech_page_voice_row_tooltip (GtkWidget  *view,
+                               gint        x,
+                               gint        y,
+                               gboolean    keyboard,
+                               GtkTooltip *tooltip,
+                               gpointer    data)
+{
+  GtkTreeModel *model;
+  GtkTreePath  *path;
+  GtkTreeIter   iter;
+  gchar        *text;
+  gboolean      cut;
+
+  if (!gtk_tree_view_get_tooltip_context (GTK_TREE_VIEW (view), &x, &y, keyboard,
+                                          &model, &path, &iter))
+    return FALSE;
+
+  gtk_tree_model_get (model, &iter, 0, &text, -1);
+  cut = text != NULL
+        && speech_page_text_width (view, text) > VOICE_NAME_WIDTH - 8;
+  if (cut)
+    {
+      gtk_tooltip_set_text (tooltip, text);
+      gtk_tree_view_set_tooltip_row (GTK_TREE_VIEW (view), tooltip, path);
+    }
+  gtk_tree_path_free (path);
+  g_free (text);
+
+  return cut;
+}
+
+
+
+/* The tree view in the popup of a combo box "appears-as-list" is not part
+ * of its interface: it is the one that shows the model of the combo box */
+static void
+speech_page_find_voice_list (GtkWidget *widget,
+                             gpointer   combo)
+{
+  if (GTK_IS_TREE_VIEW (widget))
+    {
+      if (gtk_tree_view_get_model (GTK_TREE_VIEW (widget))
+          == gtk_combo_box_get_model (combo)
+          && g_object_get_data (G_OBJECT (widget), "voice-tooltips") == NULL)
+        {
+          g_object_set_data (G_OBJECT (widget), "voice-tooltips", combo);
+          gtk_widget_set_has_tooltip (widget, TRUE);
+          g_signal_connect (widget, "query-tooltip",
+                            G_CALLBACK (speech_page_voice_row_tooltip), NULL);
+        }
+    }
+  else if (GTK_IS_CONTAINER (widget))
+    gtk_container_forall (GTK_CONTAINER (widget), speech_page_find_voice_list,
+                          combo);
+}
+
+
+
+void
+speech_page_voice_popup_shown (GtkComboBox *combo)
+{
+  GList *windows, *l;
+
+  windows = gtk_window_list_toplevels ();
+  for (l = windows; l != NULL; l = l->next)
+    speech_page_find_voice_list (l->data, combo);
+  g_list_free (windows);
+}
+
+
+
+/* The list under the field is as wide as the minimum width of its cells:
+ * without a width of their own the names there are cut to the width of the
+ * field, and "thorsten_emotional-medium-sleepy" looks like "-whisper".  Make
+ * the cells as wide as the longest name, up to VOICE_NAME_WIDTH. */
 static void
 speech_page_fit_voice_names (GtkComboBox *combo)
 {
@@ -1299,16 +1393,11 @@ speech_page_fit_voice_names (GtkComboBox *combo)
   for (valid = gtk_tree_model_get_iter_first (model, &iter); valid;
        valid = gtk_tree_model_iter_next (model, &iter))
     {
-      PangoLayout *layout;
-      gchar       *text;
-      gint         w;
+      gchar *text;
 
       /* column 0 of a GtkComboBoxText is the shown text */
       gtk_tree_model_get (model, &iter, 0, &text, -1);
-      layout = gtk_widget_create_pango_layout (GTK_WIDGET (combo), text);
-      pango_layout_get_pixel_size (layout, &w, NULL);
-      width = MAX (width, w);
-      g_object_unref (layout);
+      width = MAX (width, speech_page_text_width (GTK_WIDGET (combo), text));
       g_free (text);
     }
 
@@ -1322,7 +1411,8 @@ speech_page_fit_voice_names (GtkComboBox *combo)
       gtk_cell_renderer_get_padding (l->data, &xpad, NULL);
       g_object_set (l->data, "ellipsize", PANGO_ELLIPSIZE_MIDDLE,
                     "max-width-chars", -1,
-                    "width", width > 0 ? MIN (width + 2 * xpad, 560) : -1,
+                    "width", width > 0
+                             ? MIN (width + 2 * xpad, VOICE_NAME_WIDTH) : -1,
                     NULL);
     }
   g_list_free (cells);
@@ -1428,6 +1518,14 @@ speech_page_update_voices (SpeechPage *page)
                                    "synthesizer's settings"));
 
   speech_page_fit_voice_names (GTK_COMBO_BOX (combo));
+  {
+    gchar *shown = gtk_combo_box_text_get_active_text (combo);
+
+    if (shown != NULL
+        && speech_page_text_width (page->voice_combo, shown) > VOICE_NAME_WIDTH - 8)
+      gtk_widget_set_tooltip_text (page->voice_combo, shown);
+    g_free (shown);
+  }
 
   /* only the synthesizers without a voice setting need the voice type */
   gtk_widget_set_visible (page->voice_type_label,

@@ -1697,6 +1697,8 @@ speech_page_new (void)
   speech_page_grid_add (grid, 2, _("_Voice:"), page->voice_combo);
   g_signal_connect (page->voice_combo, "changed",
                     G_CALLBACK (speech_page_voice_changed), page);
+  g_signal_connect (page->voice_combo, "notify::popup-shown",
+                    G_CALLBACK (speech_page_voice_popup_shown), NULL);
 
   page->voice_type_combo = speech_page_combo_new (speech_page_voice_types,
                                                   G_N_ELEMENTS (speech_page_voice_types));
