@@ -666,6 +666,28 @@ speech_page_ensure_voice (SpeechPage  *page,
     return FALSE;
   if (prefer != NULL && strcmp (prefer, SPEECH_PAGE_ADD_VOICES_ID) == 0)
     prefer = NULL;
+  /* a model with a favourite voice (the list is sorted by name, and the
+   * first would be another one) */
+  if (prefer == NULL)
+    {
+      const gchar *model = speech_page_get_model (page);
+      gchar       *language = speech_page_get_language (page);
+
+      if (model != NULL && language != NULL && strcmp (model, "teratts") == 0
+          && (strcmp (language, "ru") == 0 || g_str_has_prefix (language, "ru-")))
+        {
+          gchar *fav = g_strdup_printf ("%s-ru-m5", model);
+
+          if (gtk_combo_box_set_active_id (combo, fav))
+            {
+              g_free (fav);
+              g_free (language);
+              return TRUE;
+            }
+          g_free (fav);
+        }
+      g_free (language);
+    }
   /* emits "changed": the voice is saved */
   if (prefer == NULL || !gtk_combo_box_set_active_id (combo, prefer))
     {
