@@ -136,6 +136,7 @@ typedef struct
   /* a change the server has to read at once (a module that does not read
    * its file again itself, the audio output, the module list) */
   gboolean       reload_pending;
+  gboolean       closing;
   /* written, the server reads it when the dialog closes: restarting all
    * modules for every slider step silenced the screen reader for seconds;
    * the test sentence gets the settings over its own connection */

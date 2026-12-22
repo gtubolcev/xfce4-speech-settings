@@ -521,7 +521,7 @@ acpp_remove (Installer *in,
              GError   **error)
 {
   AcppModel *model = data;
-  gchar     *argv[] = { "python3", "-I", (gchar *) acpp_helper (acpp_kind (in)), "remove",
+  gchar     *argv[] = { "timeout", "60", "python3", "-I", (gchar *) acpp_helper (acpp_kind (in)), "remove",
                         model->id, NULL };
   gchar     *out = NULL;
   gint       status = 0;

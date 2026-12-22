@@ -159,6 +159,8 @@ speech_page_save (gpointer data)
 
   page->save_id = 0;
 
+  if (page->config == NULL)
+    return G_SOURCE_REMOVE;
   if (!speechd_config_is_dirty (page->config) && !page->reload_pending)
     return G_SOURCE_REMOVE;
 
@@ -168,6 +170,10 @@ speech_page_save (gpointer data)
       page->reload_pending = FALSE;
       page->server_stale = FALSE;
       ok = speechd_server_reload (&error);
+      if (ok && !page->closing && speechd_server_reload_restarts ()
+          && page->refill_id == 0)
+        /* the connection belongs to the old server: refill reconnects */
+        page->refill_id = g_timeout_add (1500, speech_page_refill_modules, page);
     }
   else if (ok)
     page->server_stale = TRUE;
@@ -1179,6 +1185,7 @@ speech_page_free (gpointer data)
 {
   SpeechPage *page = data;
 
+  page->closing = TRUE;
   /* a language typed just before closing is still saved */
   if (page->language_id != 0)
     {

@@ -487,7 +487,7 @@ speechd_config_get_path (SpeechdConfig *config)
 gboolean
 speechd_config_is_dirty (SpeechdConfig *config)
 {
-  return config->dirty;
+  return config != NULL && config->dirty;
 }
 
 
@@ -826,6 +826,8 @@ speechd_config_used_modules (SpeechdConfig *config)
 {
   GPtrArray *used = g_ptr_array_new_with_free_func (g_free);
 
+  if (config == NULL)
+    return used;
   foreach_option (config, FALSE, add_used_module, used);
 
   return used;
@@ -1133,7 +1135,7 @@ server_reloads_safely (void)
   static gint  cached = -1;
   const gchar *forced = g_getenv ("SPEECH_SETTINGS_RELOAD");
   gchar       *out = NULL;
-  gchar       *argv[] = { (gchar *) "dpkg-query", (gchar *) "-W",
+  gchar       *argv[] = { (gchar *) "timeout", (gchar *) "5", (gchar *) "dpkg-query", (gchar *) "-W",
                           (gchar *) "-f=${Version}", (gchar *) "speech-dispatcher", NULL };
   gint         status = 0;
 
@@ -1158,9 +1160,10 @@ server_reloads_safely (void)
 static gboolean
 server_restart (pid_t pid, GError **error)
 {
-  gchar *active[] = { (gchar *) "systemctl", (gchar *) "--user", (gchar *) "is-active",
+  gchar *active[] = { (gchar *) "timeout", (gchar *) "5", (gchar *) "systemctl", (gchar *) "--user", (gchar *) "is-active",
                       (gchar *) "--quiet", (gchar *) "speech-dispatcher.service", NULL };
-  gchar *restart[] = { (gchar *) "systemctl", (gchar *) "--user", (gchar *) "restart",
+  gchar *restart[] = { (gchar *) "timeout", (gchar *) "5", (gchar *) "systemctl",
+                       (gchar *) "--user", (gchar *) "restart", (gchar *) "--no-block",
                        (gchar *) "speech-dispatcher.service", NULL };
   gint   status = 0;
 
@@ -1180,6 +1183,14 @@ server_restart (pid_t pid, GError **error)
       return FALSE;
     }
   return TRUE;
+}
+
+/* TRUE when applying a configuration restarts the server (no reload fixes),
+ * so clients must reconnect */
+gboolean
+speechd_server_reload_restarts (void)
+{
+  return !server_reloads_safely ();
 }
 
 /* Makes the running server read its configuration again. SIGHUP resets all
