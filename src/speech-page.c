@@ -1255,6 +1255,7 @@ speech_page_add_close (GtkWidget *widget,
   gtk_box_set_homogeneous (GTK_BOX (hbox), TRUE);
   gtk_widget_set_margin_start (hbox, 12);
   gtk_size_group_add_widget (right_size_group, hbox);
+  gtk_widget_set_hexpand (hbox, TRUE);
   gtk_box_pack_start (GTK_BOX (hbox), gtk_label_new (NULL), TRUE, TRUE, 0);
   gtk_box_pack_start (GTK_BOX (hbox), button, TRUE, TRUE, 0);
 
@@ -2018,6 +2019,7 @@ speech_page_new (void)
   gtk_box_set_homogeneous (GTK_BOX (hbox), TRUE);
   gtk_widget_set_margin_start (hbox, 12);
   gtk_size_group_add_widget (right_size_group, hbox);
+  gtk_widget_set_hexpand (hbox, TRUE);
   gtk_widget_set_valign (hbox, GTK_ALIGN_START);
   gtk_grid_attach (GTK_GRID (grid), hbox, 2, 0, 1, 1);
 
