@@ -763,29 +763,16 @@ msgid "Models for audio.cpp"
 msgstr "Модели для audio.cpp"
 
 #: src/voice-source-audiocpp.c:563
-msgid ""
-"Download the model from Hugging Face, convert it for audio.cpp and install "
-"it for you"
-msgstr ""
-"Скачать модель с Hugging Face, преобразовать для audio.cpp и установить"
+msgid "Download the model from its authors, convert it for audio.cpp and install it for you"
+msgstr "Скачать модель у её авторов, преобразовать для audio.cpp и установить"
 
 #: src/voice-source-audiocpp.c:565
 msgid "Licence"
 msgstr "Лицензия"
 
 #: src/voice-source-audiocpp.c:566
-msgid ""
-"These synthesizers are not in the packages: their licences (OpenRAIL) allow "
-"free use but forbid some uses, such as harming people, impersonating them or "
-"deceiving with the voice. By installing a model you accept its licence. The "
-"model is downloaded from its authors' page, checked and converted on this "
-"computer."
-msgstr ""
-"Этих синтезаторов нет в пакетах: их лицензии (OpenRAIL) разрешают свободное "
-"использование, но запрещают некоторые применения, например вред людям, "
-"выдачу себя за них или обман голосом. Устанавливая модель, вы принимаете её "
-"лицензию. Модель скачивается со страницы авторов, проверяется и "
-"преобразуется на этом компьютере."
+msgid "These synthesizers are not in the packages: their licences forbid some uses. OpenRAIL forbids, for example, harming people, impersonating them or deceiving with the voice; CC BY-NC-SA (Silero) forbids commercial use. By installing a model you accept its licence. The model is downloaded from its authors' page, checked and converted on this computer."
+msgstr "Этих синтезаторов нет в пакетах: их лицензии запрещают некоторые применения. OpenRAIL запрещает, например, причинять вред людям, выдавать себя за них или обманывать с помощью голоса; CC BY-NC-SA (Silero) запрещает коммерческое использование. Устанавливая модель, вы принимаете её лицензию. Модель скачивается со страницы её авторов, проверяется и преобразуется на этом компьютере."
 
 #: src/voice-source-piper.c:313
 msgctxt "voice quality"

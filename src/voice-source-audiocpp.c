@@ -18,8 +18,8 @@
 
 /*
  * Models for the synthesizer audiocpp (audio.cpp, ggml) that the packages
- * cannot hold, as their licences restrict their use (OpenRAIL): Supertonic
- * 3, the Russian Kokoro, TeraTTS. They go into ~/.local/share/audiocpp-tts,
+ * cannot hold, as their licences restrict their use (OpenRAIL, CC BY-NC-SA):
+ * Supertonic 3, the Russian Kokoro, TeraTTS, Silero. They go into ~/.local/share/audiocpp-tts,
  * where sd_audiocpp finds them.
  *
  * All the work is done by audiocpp-models.py of speech-dispatcher-audiocpp,
@@ -560,13 +560,14 @@ const VoiceSource voice_source_audiocpp =
   .module             = "audiocpp",
   .module_path        = "/usr/lib/speech-dispatcher-modules/sd_audiocpp",
   .title              = N_("Models for audio.cpp"),
-  .install_tooltip    = N_("Download the model from Hugging Face, convert it for "
+  .install_tooltip    = N_("Download the model from its authors, convert it for "
                            "audio.cpp and install it for you"),
   .quality_title      = N_("Licence"),
   .note               = N_("These synthesizers are not in the packages: their "
-                           "licences (OpenRAIL) allow free use but forbid some "
-                           "uses, such as harming people, impersonating them or "
-                           "deceiving with the voice. By installing a model you "
+                           "licences forbid some uses. OpenRAIL forbids, for "
+                           "example, harming people, impersonating them or "
+                           "deceiving with the voice; CC BY-NC-SA (Silero) "
+                           "forbids commercial use. By installing a model you "
                            "accept its licence. The model is downloaded from its "
                            "authors' page, checked and converted on this "
                            "computer."),
