@@ -1379,6 +1379,15 @@ speech_page_update_voices (SpeechPage *page)
                                  _("The voice for this language, kept in the "
                                    "synthesizer's settings"));
 
+  {
+    /* a name too long for the field: the tooltip shows it whole */
+    gchar *shown = gtk_combo_box_text_get_active_text (combo);
+
+    if (shown != NULL && g_utf8_strlen (shown, -1) > 32)
+      gtk_widget_set_tooltip_text (page->voice_combo, shown);
+    g_free (shown);
+  }
+
   /* only the synthesizers without a voice setting need the voice type */
   gtk_widget_set_visible (page->voice_type_label,
                           setting == SPEECHD_VOICE_SETTING_NONE);
