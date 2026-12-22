@@ -1141,6 +1141,7 @@ speech_page_sync_normalizer (SpeechPage *page)
 {
   gchar   *module, *language, *value = NULL;
   gboolean supported = FALSE;
+  gboolean builtin = FALSE;
   gboolean updating = page->updating;
   const gchar *current;
   guint    i, active = 0;
@@ -1152,7 +1153,11 @@ speech_page_sync_normalizer (SpeechPage *page)
   if (module != NULL && *module != '\0' && language != NULL
       && (strcmp (language, "ru") == 0 || g_str_has_prefix (language, "ru-")
           || g_str_has_prefix (language, "ru_")))
-    supported = speechd_module_has_option (module, NORMALIZER_KEY);
+    {
+      supported = speechd_module_has_option (module, NORMALIZER_KEY);
+      /* RHVoice, eSpeak NG and others read numbers and Latin by themselves */
+      builtin = !supported;
+    }
   if (supported)
     value = speechd_module_get_option (module, NORMALIZER_KEY);
   current = normalizer_engine_id (value);
@@ -1176,6 +1181,19 @@ speech_page_sync_normalizer (SpeechPage *page)
     }
   gtk_combo_box_set_active (GTK_COMBO_BOX (page->normalizer_combo), active);
   gtk_widget_set_tooltip_text (page->normalizer_combo, _(normalizer_engines[active].tip));
+  gtk_widget_set_sensitive (page->normalizer_combo, !builtin);
+  if (builtin)
+    {
+      gtk_combo_box_text_remove_all (GTK_COMBO_BOX_TEXT (page->normalizer_combo));
+      gtk_combo_box_text_append (GTK_COMBO_BOX_TEXT (page->normalizer_combo), "builtin",
+                                 _("Built in"));
+      gtk_combo_box_set_active (GTK_COMBO_BOX (page->normalizer_combo), 0);
+      gtk_widget_set_tooltip_text (page->normalizer_combo,
+                                   _("This synthesizer has its own text normalizer for numbers, "
+                                     "dates and Latin words (built in); ours is not used. "
+                                     "Stress marks and homographs are still ours."));
+    }
+  supported = supported || builtin;
   if (gtk_widget_get_visible (page->normalizer_label) != supported)
     {
       gtk_widget_set_visible (page->normalizer_label, supported);
