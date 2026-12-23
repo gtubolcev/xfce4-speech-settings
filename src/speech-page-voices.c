@@ -645,7 +645,7 @@ speech_page_fill_models (SpeechPage *page)
 }
 
 /* The selected model, or NULL while there is none */
-static const gchar *
+const gchar *
 speech_page_get_model (SpeechPage *page)
 {
   if (page->model_combo == NULL)

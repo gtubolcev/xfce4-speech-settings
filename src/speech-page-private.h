@@ -186,6 +186,8 @@ void speech_page_sync_gpu (SpeechPage *page);
 const gchar *speech_page_voice_model (const gchar *module,
                                       const gchar *voice);
 void speech_page_fill_models (SpeechPage *page);
+/* the chosen synthesizer ("piper"), NULL while there is none */
+const gchar *speech_page_get_model (SpeechPage *page);
 gboolean speech_page_ensure_voice (SpeechPage  *page,
                                    const gchar *prefer);
 gboolean speech_page_is_language_code (const gchar *text);

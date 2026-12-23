@@ -68,6 +68,7 @@ enum
 static const VoiceSource *sources[] =
 {
   &voice_source_piper,
+  &voice_source_piper_audiocpp,
   &voice_source_rhvoice,
   &voice_source_audiocpp,
 };

@@ -17,7 +17,13 @@
  */
 
 /*
- * Piper voices for the synthesizer sherpa-onnx, installed into
+ * Piper voices, for two modules.
+ *
+ * For audiocpp the work is done by piper-voices.py of speech-dispatcher-audiocpp
+ * (download, check, conversion to GGUF into ~/.local/share/audiocpp-tts); here
+ * is only the list, at the revision of the collection the script is pinned to.
+ *
+ * For sherpa-onnx the voices are installed from here into
  * ~/.local/share/sherpa-onnx/tts, where sd_sherpa-onnx finds them.
  *
  * The list of voices is voices.json of the Piper voice collection
@@ -54,6 +60,10 @@
 #include "voice-installer-private.h"
 
 #define COLLECTION_URL "https://huggingface.co/rhasspy/piper-voices/resolve/main/"
+/* must be the revision piper-voices.py is pinned to */
+#define PINNED_URL "https://huggingface.co/rhasspy/piper-voices/resolve/97f2183611472245675bc257b5849a85ad0e853e/"
+#define ACPP_HELPER "/usr/share/speech-dispatcher-audiocpp/piper-voices.py"
+#define ACPP_SYSTEM_DIR "/usr/share/audiocpp-tts"
 #define SYSTEM_DIR "/usr/share/sherpa-onnx/tts"
 #define SHARED_ESPEAK_DATA "/usr/share/sherpa-onnx/piper-espeak-ng-data"
 
@@ -812,6 +822,118 @@ piper_remove (Installer *in,
 
   return ok;
 }
+
+
+
+/* ------------------------------------------------------------ audio.cpp */
+
+/* "de_DE-thorsten-medium" -> "piper-de-de-thorsten-medium", the directory
+ * piper-voices.py and the voice packages use */
+static gchar *
+acpp_dir_name (const gchar *key)
+{
+  gchar *lower = g_ascii_strdown (key, -1);
+  gchar *name = g_strconcat ("piper-", g_strdelimit (lower, "_", '-'), NULL);
+
+  g_free (lower);
+  return name;
+}
+
+
+
+static gboolean
+acpp_has_voice (const gchar *dir,
+                const gchar *name)
+{
+  gchar    *path = g_build_filename (dir, name, "audiocpp.ini", NULL);
+  gboolean  there = g_file_test (path, G_FILE_TEST_IS_REGULAR);
+
+  g_free (path);
+  return there;
+}
+
+
+
+static VoiceState
+piper_acpp_state (Installer *in,
+                  gpointer   data)
+{
+  PiperVoice *voice = data;
+  gchar      *name = acpp_dir_name (voice->key);
+  gchar      *user_dir = g_build_filename (g_get_user_data_dir (), "audiocpp-tts", NULL);
+  VoiceState  state = STATE_NONE;
+
+  if (acpp_has_voice (user_dir, name))
+    state = STATE_USER;
+  else if (acpp_has_voice (ACPP_SYSTEM_DIR, name))
+    state = STATE_SYSTEM;
+
+  g_free (user_dir);
+  g_free (name);
+  return state;
+}
+
+
+
+static const gchar *
+piper_acpp_helper (void)
+{
+  /* for a test with the source tree */
+  const gchar *path = g_getenv ("PIPER_VOICES_HELPER");
+
+  return path != NULL && *path != '\0' ? path : ACPP_HELPER;
+}
+
+
+
+static void
+piper_acpp_install (Installer *in,
+                    gpointer   data)
+{
+  PiperVoice *voice = data;
+
+  vi_helper_install (in, piper_acpp_helper (), voice->key);
+}
+
+
+
+static gboolean
+piper_acpp_remove (Installer *in,
+                   gpointer   data,
+                   GError   **error)
+{
+  PiperVoice *voice = data;
+
+  return vi_helper_remove (piper_acpp_helper (), voice->key, error);
+}
+
+
+
+const VoiceSource voice_source_piper_audiocpp =
+{
+  /* not a module: speech_page asks for it when the Piper synthesizer of
+   * audiocpp is chosen */
+  .module          = "audiocpp:piper",
+  .module_path     = ACPP_HELPER,
+  .title           = N_("Piper Voices"),
+  .install_tooltip = N_("Download the voice from the Piper voice collection, "
+                        "convert it for audio.cpp and install it for you"),
+  .quality_title   = N_("Quality"),
+  .note            = N_("Voices of the Piper voice collection. Each one is "
+                        "downloaded from its authors, checked and converted "
+                        "on this computer; its licence is shown below the "
+                        "list."),
+  .catalogue_url   = PINNED_URL "voices.json",
+  .cache_name      = "piper-voices-97f21836.json",
+  .new_data        = piper_new_data,
+  .free_data       = piper_free_data,
+  .free_voice      = piper_free_voice,
+  .load            = piper_load,
+  .state           = piper_acpp_state,
+  .install         = piper_acpp_install,
+  .remove          = piper_acpp_remove,
+  .licence         = piper_licence,
+};
 
 
 

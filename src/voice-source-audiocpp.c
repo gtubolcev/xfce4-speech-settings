@@ -63,7 +63,6 @@ typedef struct
 typedef struct
 {
   Installer        *in;
-  AcppModel        *model;
   GSubprocess      *process;
   GDataInputStream *lines;
   gulong            cancel_id;
@@ -361,6 +360,9 @@ acpp_helper_error (const gchar *code,
     return g_error_new (G_IO_ERROR, G_IO_ERROR_FAILED, _("packages are missing (%s)"), detail);
   else if (g_strcmp0 (code, "io") == 0)
     return g_error_new (G_IO_ERROR, G_IO_ERROR_FAILED, _("a file could not be written (%s)"), detail);
+  else if (g_strcmp0 (code, "unsupported") == 0)
+    return g_error_new (G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED,
+                        _("this voice uses \"%s\" phonemes, which are not supported yet"), detail);
   else if (g_strcmp0 (code, "cancelled") == 0)
     return g_error_new_literal (G_IO_ERROR, G_IO_ERROR_CANCELLED, _("cancelled"));
 
@@ -475,30 +477,21 @@ acpp_cancelled (GCancellable *cancellable,
     g_subprocess_send_signal (job->process, SIGTERM);
 }
 
-static void
-acpp_install (Installer *in,
-              gpointer   data)
+/* "python3 -I HELPER install ID", its lines shown as they come; ends with
+ * installer_finish() */
+void
+vi_helper_install (Installer   *in,
+                   const gchar *helper,
+                   const gchar *id)
 {
-  AcppModel   *model = data;
   AcppInstall *job;
   GError      *error = NULL;
 
-  if (model->missing != NULL)
-    {
-      error = g_error_new (G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED,
-                           _("needs the packages %s"), model->missing);
-      installer_finish (in, error);
-      g_error_free (error);
-      return;
-    }
-
   job = g_new0 (AcppInstall, 1);
   job->in = in;
-  job->model = model;
   job->process = g_subprocess_new (G_SUBPROCESS_FLAGS_STDOUT_PIPE
                                    | G_SUBPROCESS_FLAGS_STDERR_SILENCE, &error,
-                                   "python3", "-I", acpp_helper (acpp_kind (in)), "install",
-                                   model->id, NULL);
+                                   "python3", "-I", helper, "install", id, NULL);
   if (job->process == NULL)
     {
       acpp_install_free (job);
@@ -515,14 +508,14 @@ acpp_install (Installer *in,
 
 
 
-static gboolean
-acpp_remove (Installer *in,
-             gpointer   data,
-             GError   **error)
+/* "python3 -I HELPER remove ID" */
+gboolean
+vi_helper_remove (const gchar  *helper,
+                  const gchar  *id,
+                  GError      **error)
 {
-  AcppModel *model = data;
-  gchar     *argv[] = { "timeout", "60", "python3", "-I", (gchar *) acpp_helper (acpp_kind (in)), "remove",
-                        model->id, NULL };
+  gchar     *argv[] = { "timeout", "60", "python3", "-I", (gchar *) helper, "remove",
+                        (gchar *) id, NULL };
   gchar     *out = NULL;
   gint       status = 0;
   gboolean   ok;
@@ -551,6 +544,38 @@ acpp_remove (Installer *in,
   g_free (out);
 
   return ok;
+}
+
+
+
+static void
+acpp_install (Installer *in,
+              gpointer   data)
+{
+  AcppModel *model = data;
+
+  if (model->missing != NULL)
+    {
+      GError *error = g_error_new (G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED,
+                                   _("needs the packages %s"), model->missing);
+
+      installer_finish (in, error);
+      g_error_free (error);
+      return;
+    }
+  vi_helper_install (in, acpp_helper (acpp_kind (in)), model->id);
+}
+
+
+
+static gboolean
+acpp_remove (Installer *in,
+             gpointer   data,
+             GError   **error)
+{
+  AcppModel *model = data;
+
+  return vi_helper_remove (acpp_helper (acpp_kind (in)), model->id, error);
 }
 
 

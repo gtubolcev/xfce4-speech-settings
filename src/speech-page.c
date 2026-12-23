@@ -1026,10 +1026,15 @@ speech_page_add_voices (SpeechPage  *page,
   speech_page_restore_combo (page, combo);
   /* a list-style combo box is still open here, over the window to come */
   gtk_combo_box_popdown (combo);
-  /* audio.cpp: its models are not voices; the window of its voices comes
-   * with the voice sources of its models */
-  if (module == NULL || !voice_installer_has_source (module)
-      || g_str_has_prefix (module, "audiocpp"))
+  /* audio.cpp: its models are not voices, only Piper has voices to add */
+  if (module != NULL && g_str_has_prefix (module, "audiocpp"))
+    {
+      gboolean piper = g_strcmp0 (speech_page_get_model (page), "piper") == 0;
+
+      g_free (module);
+      module = g_strdup (piper ? "audiocpp:piper" : "audiocpp:none");
+    }
+  if (module == NULL || !voice_installer_has_source (module))
     {
       GtkWidget *dialog = gtk_message_dialog_new (GTK_IS_WINDOW (toplevel) ? GTK_WINDOW (toplevel) : NULL,
                                                   GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,

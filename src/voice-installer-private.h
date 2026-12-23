@@ -174,6 +174,14 @@ gint64       vi_json_int            (JsonObject            *object,
                                      const gchar           *member,
                                      gint64                 fallback);
 
+/* voice-source-audiocpp.c: the helpers of speech-dispatcher-audiocpp */
+void         vi_helper_install      (Installer             *in,
+                                     const gchar           *helper,
+                                     const gchar           *id);
+gboolean     vi_helper_remove       (const gchar           *helper,
+                                     const gchar           *id,
+                                     GError               **error);
+
 /* voice-unzip.c: a zip archive into @dest, in a thread */
 gboolean     vi_unzip               (const gchar           *zip,
                                      const gchar           *dest,
@@ -202,6 +210,7 @@ ViPackageResult vi_package_install_finish (GAsyncResult        *result,
                                            GError             **error);
 
 extern const VoiceSource voice_source_piper;
+extern const VoiceSource voice_source_piper_audiocpp;
 extern const VoiceSource voice_source_rhvoice;
 extern const VoiceSource voice_source_audiocpp;
 
