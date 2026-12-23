@@ -815,8 +815,13 @@ speech_page_apply_language (gpointer data)
 {
   SpeechPage *page = data;
   gchar      *language;
+  gchar      *previous;
+  gchar      *chosen;
+  gboolean    keep;
 
   page->language_id = 0;
+  previous = page->model_combo == NULL ? NULL : g_strdup (
+    gtk_combo_box_get_active_id (GTK_COMBO_BOX (page->model_combo)));
 
   language = page->typed_language;
   page->typed_language = NULL;
@@ -825,18 +830,42 @@ speech_page_apply_language (gpointer data)
 
   /* the synthesizer may change with the language: its "changed" handler is
    * blocked here, so read the voices of the one now selected. The model
-   * follows the configuration of the language. */
+   * follows the configuration of the language; for a language with nothing
+   * chosen yet the current one stays, when it speaks it. */
+  chosen = *language != '\0'
+    ? speechd_config_get_language_module (page->config, language) : NULL;
+  keep = chosen == NULL && previous != NULL
+         && speech_page_is_language_code (language);
   g_clear_pointer (&page->model, g_free);
+  if (keep)
+    page->model = g_strdup (previous);
   page->updating = TRUE;
   speech_page_fill_models (page);
   speech_page_fill_modules (page);
   page->updating = FALSE;
-  speech_page_load_voices (page);
-  speech_page_update_voices (page);
-  speech_page_retry_if_empty (page);
-  speech_page_sync_preload (page);
-  speech_page_request_load (page);
+  keep = keep && page->model_combo != NULL
+         && g_strcmp0 (previous, gtk_combo_box_get_active_id (
+                         GTK_COMBO_BOX (page->model_combo))) == 0;
+  g_free (chosen);
+  chosen = speech_page_get_module (page);
+  if (keep && chosen != NULL && *chosen != '\0')
+    {
+      /* as after choosing it: the engine and a voice of it are saved, or
+       * another synthesizer would speak than the one shown */
+      speech_page_use_module (page, chosen);
+      speech_page_ensure_voice (page, NULL);
+    }
+  else
+    {
+      speech_page_load_voices (page);
+      speech_page_update_voices (page);
+      speech_page_retry_if_empty (page);
+      speech_page_sync_preload (page);
+      speech_page_request_load (page);
+    }
 
+  g_free (chosen);
+  g_free (previous);
   g_free (language);
 
   return G_SOURCE_REMOVE;
