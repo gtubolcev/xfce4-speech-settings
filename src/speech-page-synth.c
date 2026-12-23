@@ -144,12 +144,25 @@ speech_page_preload_value (SpeechPage  *page,
       && speechd_module_voice_setting (module) != SPEECHD_VOICE_SETTING_MODULE)
     return g_strdup ("1");
 
+  /* for the synthesizer on the page, the voice of the list: it is what the
+   * test button speaks with, also for a language with no voice line in the
+   * configuration (loading another one made Test load a second time) */
+  {
+    gchar       *shown = speech_page_get_module (page);
+    const gchar *id = gtk_combo_box_get_active_id (
+                        GTK_COMBO_BOX (page->voice_combo));
+    gboolean     listed = g_strcmp0 (shown, module) == 0 && id != NULL
+                          && *id != '\0'
+                          && strcmp (id, SPEECH_PAGE_ADD_VOICES_ID) != 0;
+
+    g_free (shown);
+    if (listed)
+      return g_strdup (id);
+  }
+
   language = speech_page_get_language (page);
   type = speech_page_get_voice_type (page);
   value = speechd_module_get_voice (module, language, type);
-  if (value == NULL && by_id)
-    value = g_strdup (gtk_combo_box_get_active_id (
-                        GTK_COMBO_BOX (page->voice_combo)));
   if (value == NULL)
     value = g_strdup ("1");
   g_free (type);
