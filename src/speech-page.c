@@ -1024,6 +1024,8 @@ speech_page_add_voices (SpeechPage  *page,
   gchar     *module = speech_page_get_module (page);
 
   speech_page_restore_combo (page, combo);
+  /* a list-style combo box is still open here, over the window to come */
+  gtk_combo_box_popdown (combo);
   /* audio.cpp: its models are not voices; the window of its voices comes
    * with the voice sources of its models */
   if (module == NULL || !voice_installer_has_source (module)
@@ -1054,6 +1056,7 @@ speech_page_more_models (SpeechPage  *page,
   gchar     *language = speech_page_get_language (page);
 
   speech_page_restore_combo (page, combo);
+  gtk_combo_box_popdown (combo);
   voice_installer_show (GTK_IS_WINDOW (toplevel) ? GTK_WINDOW (toplevel) : NULL,
                         "audiocpp", language, speech_page_voices_changed, page);
   g_free (language);
