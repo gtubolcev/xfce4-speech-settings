@@ -67,7 +67,8 @@ const Choice speech_page_voice_types[N_VOICE_TYPES] =
 static const gchar *hidden_modules[] = { "dummy", "espeak-ng-fallback",
                                          "espeak", "espeak-ng", "festival",
                                          "flite", "pico", "vosk", "kokoro",
-                                         "kokoro-vulkan-rs", "teratts", NULL };
+                                         "kokoro-vulkan-rs", "teratts",
+                                         "silero", NULL };
 
 static gboolean
 speech_page_same_language (const gchar *a,
