@@ -1343,25 +1343,44 @@ speech_page_voice_row_tooltip (GtkWidget  *view,
 
 /* The tree view in the popup of a combo box "appears-as-list" is not part
  * of its interface: it is the one that shows the model of the combo box */
+typedef struct
+{
+  GtkTreeModel *model;
+  GtkWidget    *view;
+} VoiceList;
+
+
+
 static void
 speech_page_find_voice_list (GtkWidget *widget,
-                             gpointer   combo)
+                             gpointer   data)
 {
+  VoiceList *list = data;
+
   if (GTK_IS_TREE_VIEW (widget))
     {
-      if (gtk_tree_view_get_model (GTK_TREE_VIEW (widget))
-          == gtk_combo_box_get_model (combo)
-          && g_object_get_data (G_OBJECT (widget), "voice-tooltips") == NULL)
-        {
-          g_object_set_data (G_OBJECT (widget), "voice-tooltips", combo);
-          gtk_widget_set_has_tooltip (widget, TRUE);
-          g_signal_connect (widget, "query-tooltip",
-                            G_CALLBACK (speech_page_voice_row_tooltip), NULL);
-        }
+      if (gtk_tree_view_get_model (GTK_TREE_VIEW (widget)) == list->model)
+        list->view = widget;
     }
   else if (GTK_IS_CONTAINER (widget))
     gtk_container_forall (GTK_CONTAINER (widget), speech_page_find_voice_list,
-                          combo);
+                          data);
+}
+
+
+
+static GtkWidget *
+speech_page_voice_list (GtkComboBox *combo)
+{
+  VoiceList  list = { gtk_combo_box_get_model (combo), NULL };
+  GList     *windows, *l;
+
+  windows = gtk_window_list_toplevels ();
+  for (l = windows; l != NULL; l = l->next)
+    speech_page_find_voice_list (l->data, &list);
+  g_list_free (windows);
+
+  return list.view;
 }
 
 
@@ -1369,12 +1388,31 @@ speech_page_find_voice_list (GtkWidget *widget,
 void
 speech_page_voice_popup_shown (GtkComboBox *combo)
 {
-  GList *windows, *l;
+  GtkWidget *view = speech_page_voice_list (combo);
 
-  windows = gtk_window_list_toplevels ();
-  for (l = windows; l != NULL; l = l->next)
-    speech_page_find_voice_list (l->data, combo);
-  g_list_free (windows);
+  if (view == NULL
+      || g_object_get_data (G_OBJECT (view), "voice-tooltips") != NULL)
+    return;
+  g_object_set_data (G_OBJECT (view), "voice-tooltips", combo);
+  gtk_widget_set_has_tooltip (view, TRUE);
+  g_signal_connect (view, "query-tooltip",
+                    G_CALLBACK (speech_page_voice_row_tooltip), NULL);
+}
+
+
+
+/* GTK 3 measures the rows of the list when it is idle.  A list opened
+ * between a refill and that moment comes up 2 pixels high and keeps that
+ * height, so ask for the rows to be measured again after every refill. */
+static gboolean
+speech_page_measure_voice_list (gpointer combo)
+{
+  GtkWidget *view = speech_page_voice_list (combo);
+
+  if (view != NULL)
+    gtk_tree_view_columns_autosize (GTK_TREE_VIEW (view));
+
+  return G_SOURCE_REMOVE;
 }
 
 
@@ -1520,6 +1558,8 @@ speech_page_update_voices (SpeechPage *page)
                                    "synthesizer's settings"));
 
   speech_page_fit_voice_names (GTK_COMBO_BOX (combo));
+  g_idle_add_full (G_PRIORITY_LOW, speech_page_measure_voice_list,
+                   g_object_ref (combo), g_object_unref);
   {
     gchar *shown = gtk_combo_box_text_get_active_text (combo);
 
