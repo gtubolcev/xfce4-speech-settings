@@ -358,6 +358,9 @@ piper_add_voice (Installer   *in,
   /* left out for now: not good enough (user, 2026-12-22) */
   if (strcmp (key, "de_DE-eva_k-x_low") == 0)
     return FALSE;
+  /* broken in stock Piper, too: speaks gibberish (user, 2026-12-24) */
+  if (strcmp (key, "de_DE-mls-medium") == 0)
+    return FALSE;
 
   onnx_name = g_strdup_printf ("/%s.onnx", key);
   config_name = g_strdup_printf ("/%s.onnx.json", key);
