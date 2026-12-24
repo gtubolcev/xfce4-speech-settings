@@ -446,6 +446,14 @@ speech_page_request_load (SpeechPage *page)
       gchar *value = speech_page_preload_value (page, module);
       gchar *path = speech_page_runtime_path (module, ".load");
       gchar *dir = g_path_get_dirname (path);
+      gchar *language = speech_page_get_language (page);
+      const gchar *model = speech_page_get_model (page);
+
+      /* a synthesizer with its voice still to download: nothing to load */
+      if (!speech_page_model_installed (page, language, model)
+          && speech_page_module_can_install (page, module, language, model))
+        g_clear_pointer (&value, g_free);
+      g_free (language);
 
       if (value != NULL && g_mkdir_with_parents (dir, 0700) == 0)
         {

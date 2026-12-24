@@ -605,8 +605,18 @@ static void
 speech_page_use_module (SpeechPage  *page,
                         const gchar *module)
 {
-  speech_page_store_module (page, module);
-  speech_page_queue_save (page);
+  gchar       *language = speech_page_get_language (page);
+  const gchar *model = speech_page_get_model (page);
+
+  /* a module that only could download the voice is not configured yet:
+   * speechd would read with another one */
+  if (speech_page_model_installed (page, language, model)
+      || !speech_page_module_can_install (page, module, language, model))
+    {
+      speech_page_store_module (page, module);
+      speech_page_queue_save (page);
+    }
+  g_free (language);
 
   speech_page_load_voices (page);
   speech_page_update_voices (page);
@@ -835,7 +845,8 @@ speech_page_apply_language (gpointer data)
   chosen = *language != '\0'
     ? speechd_config_get_language_module (page->config, language) : NULL;
   keep = chosen == NULL && previous != NULL
-         && speech_page_is_language_code (language);
+         && speech_page_is_language_code (language)
+         && speech_page_model_installed (page, language, previous);
   g_clear_pointer (&page->model, g_free);
   if (keep)
     page->model = g_strdup (previous);
@@ -1029,10 +1040,18 @@ speech_page_add_voices (SpeechPage  *page,
   /* audio.cpp: its models are not voices, only Piper has voices to add */
   if (module != NULL && g_str_has_prefix (module, "audiocpp"))
     {
-      gboolean piper = g_strcmp0 (speech_page_get_model (page), "piper") == 0;
+      const gchar *model = speech_page_get_model (page);
+      const gchar *source = "audiocpp:none";
+
+      if (g_strcmp0 (model, "piper") == 0)
+        source = "audiocpp:piper";
+      /* a model not installed yet comes with its voices: More Models */
+      else if (!speech_page_model_installed (page, language, model)
+               && speech_page_module_can_install (page, module, language, model))
+        source = "audiocpp";
 
       g_free (module);
-      module = g_strdup (piper ? "audiocpp:piper" : "audiocpp:none");
+      module = g_strdup (source);
     }
   if (module == NULL || !voice_installer_has_source (module))
     {
@@ -1264,6 +1283,7 @@ speech_page_free (gpointer data)
   g_hash_table_destroy (page->module_voices);
   g_free (page->model);
   g_ptr_array_free (page->languages, TRUE);
+  g_ptr_array_free (page->installable, TRUE);
 
   speechd_config_free (page->config);
   g_free (page);
@@ -1553,6 +1573,7 @@ speech_page_new (void)
   page->load_requested = g_hash_table_new_full (g_str_hash, g_str_equal,
                                                 g_free, NULL);
   page->languages = g_ptr_array_new_with_free_func (g_free);
+  page->installable = g_ptr_array_new_with_free_func (g_free);
 
   if (label_size_group == NULL)
     label_size_group = gtk_size_group_new (GTK_SIZE_GROUP_HORIZONTAL);
@@ -1667,7 +1688,8 @@ speech_page_new (void)
                                _("The speech synthesizer used when an "
                                  "application does not ask for another one. "
                                  "Only the ones with a voice for the "
-                                 "language are offered."));
+                                 "language, installed or to download, are "
+                                 "offered."));
   speech_page_grid_add (grid, 1, _("_Synthesizer:"), page->model_combo);
   speech_page_fill_models (page);
 

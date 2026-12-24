@@ -85,6 +85,8 @@ typedef struct
   gchar         *model;             /* the synthesizer chosen in this run */
   /* the languages of all modules, sorted */
   GPtrArray     *languages;
+  /* what can be downloaded (speech-page-voices.c) */
+  GPtrArray     *installable;
   GtkWidget     *rate_spin;
   GtkWidget     *pitch_spin;
   GtkWidget     *volume_spin;
@@ -186,6 +188,13 @@ void speech_page_sync_gpu (SpeechPage *page);
 const gchar *speech_page_voice_model (const gchar *module,
                                       const gchar *voice);
 void speech_page_fill_models (SpeechPage *page);
+gboolean speech_page_model_installed (SpeechPage  *page,
+                                      const gchar *language,
+                                      const gchar *model);
+gboolean speech_page_module_can_install (SpeechPage  *page,
+                                         const gchar *module,
+                                         const gchar *language,
+                                         const gchar *model);
 /* the chosen synthesizer ("piper"), NULL while there is none */
 const gchar *speech_page_get_model (SpeechPage *page);
 gboolean speech_page_ensure_voice (SpeechPage  *page,

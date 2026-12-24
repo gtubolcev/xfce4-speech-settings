@@ -107,6 +107,17 @@ voice_installer_has_source (const gchar *module)
 
 
 
+gchar **
+voice_installer_catalogue_command (const gchar *module)
+{
+  const VoiceSource *source = find_source (module);
+
+  return source != NULL && source->catalogue_command != NULL
+         ? source->catalogue_command () : NULL;
+}
+
+
+
 static const gchar *
 state_text (VoiceState state)
 {

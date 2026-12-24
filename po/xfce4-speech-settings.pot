@@ -157,7 +157,8 @@ msgstr ""
 #: src/speech-page.c:1667
 msgid ""
 "The speech synthesizer used when an application does not ask for another "
-"one. Only the ones with a voice for the language are offered."
+"one. Only the ones with a voice for the language, installed or to download, "
+"are offered."
 msgstr ""
 
 #: src/speech-page.c:1671

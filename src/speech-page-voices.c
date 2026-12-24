@@ -34,6 +34,7 @@
 #include <unistd.h>
 #include <gtk/gtk.h>
 #endif
+#include <json-glib/json-glib.h>
 #include <speech-dispatcher/libspeechd.h>
 
 #include "lang-names.h"
@@ -80,6 +81,189 @@ static const gchar *
 speech_page_resolve_voice (SPDVoice   **voices,
                            const gchar *language,
                            const gchar *type);
+
+
+
+/* What can be downloaded: a synthesizer with a voice to install for the
+ * language is in the lists before any voice of it is installed. Its voice
+ * list then holds "Add voices…" alone. */
+typedef struct
+{
+  const gchar *module;    /* without "-vulkan-rs" */
+  const gchar *model;     /* interned, as the ids of the synthesizer list */
+  const gchar *language;  /* interned, the base code */
+} Installable;
+
+/* The languages of the Piper voices at the revision the download window
+ * takes them from (voice-source-piper.c) */
+static const gchar piper_languages[] =
+  "af ar bg bn ca cs cy da de el en es et eu fa fi fr gu he hi hu hy id is "
+  "it ja ka kk kn ko ku lb lt lv ml mr ne nl no pl pt ro ru si sk sl sq sr "
+  "sv sw ta te th tr uk ur vi zh";
+
+/* The languages with a voice in the list of rhvoice.org (packages-1.14) */
+static const gchar rhvoice_languages[] =
+  "cs en eo hr ka ky mk ne pl pt ru sk sq sr tk tt uk uz";
+
+static void
+speech_page_add_installable (SpeechPage  *page,
+                             const gchar *module,
+                             const gchar *model,
+                             const gchar *language)
+{
+  Installable *item = g_new (Installable, 1);
+  gchar       *base = g_ascii_strdown (language, strcspn (language, "-_"));
+
+  item->module = g_intern_string (module);
+  item->model = g_intern_string (model);
+  item->language = g_intern_string (base);
+  g_ptr_array_add (page->installable, item);
+
+  if (!speech_page_array_has (page->languages, base))
+    g_ptr_array_add (page->languages, base);
+  else
+    g_free (base);
+}
+
+static void
+speech_page_add_installable_list (SpeechPage  *page,
+                                  const gchar *module,
+                                  const gchar *model,
+                                  const gchar *languages)
+{
+  gchar **codes = g_strsplit (languages, " ", -1);
+  guint   i;
+
+  for (i = 0; codes[i] != NULL; i++)
+    speech_page_add_installable (page, module, model, codes[i]);
+  g_strfreev (codes);
+}
+
+/* The models of the audio.cpp catalogue ("More Models"), from the local
+ * list of its helper */
+static void
+speech_page_add_catalogue (SpeechPage *page)
+{
+  gchar     **argv = voice_installer_catalogue_command ("audiocpp");
+  gchar      *output = NULL;
+  gint        status = 0;
+  JsonParser *parser;
+  JsonNode   *root = NULL;
+  JsonNode   *node = NULL;
+  guint       i, k;
+
+  if (argv == NULL
+      || !g_spawn_sync (NULL, argv, NULL,
+                        G_SPAWN_SEARCH_PATH | G_SPAWN_STDERR_TO_DEV_NULL,
+                        NULL, NULL, &output, NULL, &status, NULL)
+      || status != 0)
+    {
+      g_strfreev (argv);
+      g_free (output);
+      return;
+    }
+  g_strfreev (argv);
+
+  parser = json_parser_new ();
+  if (json_parser_load_from_data (parser, output, -1, NULL))
+    root = json_parser_get_root (parser);
+  if (root != NULL && JSON_NODE_HOLDS_OBJECT (root))
+    node = json_object_get_member (json_node_get_object (root), "models");
+  if (node != NULL && JSON_NODE_HOLDS_ARRAY (node))
+    {
+      JsonArray *models = json_node_get_array (node);
+
+      for (i = 0; i < json_array_get_length (models); i++)
+        {
+          JsonNode    *entry = json_array_get_element (models, i);
+          JsonNode    *model, *languages;
+          const gchar *name;
+
+          if (!JSON_NODE_HOLDS_OBJECT (entry))
+            continue;
+          model = json_object_get_member (json_node_get_object (entry), "model");
+          languages = json_object_get_member (json_node_get_object (entry),
+                                              "languages");
+          if (model == NULL || !JSON_NODE_HOLDS_VALUE (model)
+              || (name = json_node_get_string (model)) == NULL
+              || languages == NULL || !JSON_NODE_HOLDS_ARRAY (languages))
+            continue;
+          for (k = 0; k < json_array_get_length (json_node_get_array (languages)); k++)
+            {
+              JsonNode *code = json_array_get_element (json_node_get_array (languages), k);
+
+              if (JSON_NODE_HOLDS_VALUE (code)
+                  && json_node_get_string (code) != NULL)
+                speech_page_add_installable (page, "audiocpp", name,
+                                             json_node_get_string (code));
+            }
+        }
+    }
+  g_object_unref (parser);
+  g_free (output);
+}
+
+static void
+speech_page_scan_installable (SpeechPage *page)
+{
+  guint i;
+
+  for (i = 0; page->modules != NULL && page->modules[i] != NULL; i++)
+    {
+      const gchar *module = page->modules[i];
+
+      if (strcmp (module, "sherpa-onnx") == 0
+          && voice_installer_has_source (module))
+        speech_page_add_installable_list (page, module, "piper",
+                                          piper_languages);
+      else if (strcmp (module, "audiocpp") == 0)
+        {
+          if (voice_installer_has_source ("audiocpp:piper"))
+            speech_page_add_installable_list (page, module, "piper",
+                                              piper_languages);
+          if (voice_installer_has_source (module))
+            speech_page_add_catalogue (page);
+        }
+      else if (strcmp (module, "rhvoice") == 0
+               && voice_installer_has_source (module))
+        speech_page_add_installable_list (page, module, "rhvoice",
+                                          rhvoice_languages);
+    }
+}
+
+/* Whether @module can download a voice of @model for @language */
+gboolean
+speech_page_module_can_install (SpeechPage  *page,
+                                const gchar *module,
+                                const gchar *language,
+                                const gchar *model)
+{
+  gchar   *cpu = speechd_module_cpu_variant (module);
+  gboolean can = FALSE;
+  guint    i;
+
+  for (i = 0; model != NULL && language != NULL
+              && i < page->installable->len && !can; i++)
+    {
+      const Installable *item = g_ptr_array_index (page->installable, i);
+
+      can = strcmp (item->module, cpu != NULL ? cpu : module) == 0
+            && strcmp (item->model, model) == 0
+            && speech_page_same_language (item->language, language);
+    }
+  g_free (cpu);
+  return can;
+}
+
+/* Whether the server told what voices @module has */
+static gboolean
+speech_page_module_lists_voices (SpeechPage  *page,
+                                 const gchar *module)
+{
+  GPtrArray *languages = g_hash_table_lookup (page->module_languages, module);
+
+  return languages != NULL && languages->len > 0;
+}
 
 
 
@@ -152,6 +336,7 @@ speech_page_scan_modules (SpeechPage *page)
   g_hash_table_remove_all (page->module_languages);
   g_hash_table_remove_all (page->module_voices);
   g_ptr_array_set_size (page->languages, 0);
+  g_ptr_array_set_size (page->installable, 0);
 
   if (!speech_page_connect (page))
     return;
@@ -206,6 +391,7 @@ speech_page_scan_modules (SpeechPage *page)
                            languages);
     }
 
+  speech_page_scan_installable (page);
   g_ptr_array_sort (page->languages, speech_page_compare_strings);
 
   spd_close (page->connection);
@@ -463,9 +649,10 @@ speech_page_module_models (SpeechPage  *page,
     }
 }
 
-/* Whether @module runs @model (NULL: any) for @language */
+/* Whether @module has an installed voice of @model (NULL: any) for
+ * @language */
 static gboolean
-speech_page_module_has_model (SpeechPage  *page,
+speech_page_module_has_voice (SpeechPage  *page,
                               const gchar *module,
                               const gchar *language,
                               const gchar *model)
@@ -480,6 +667,33 @@ speech_page_module_has_model (SpeechPage  *page,
   has = g_ptr_array_find (models, g_intern_string (model), NULL);
   g_ptr_array_free (models, TRUE);
   return has;
+}
+
+/* Whether any module has an installed voice of @model for @language */
+gboolean
+speech_page_model_installed (SpeechPage  *page,
+                             const gchar *language,
+                             const gchar *model)
+{
+  guint i;
+
+  for (i = 0; page->modules != NULL && page->modules[i] != NULL; i++)
+    if (!g_strv_contains (hidden_modules, page->modules[i])
+        && speech_page_module_has_voice (page, page->modules[i], language, model))
+      return TRUE;
+  return FALSE;
+}
+
+/* Whether @module is for @model and @language: with a voice, or with one
+ * to download */
+static gboolean
+speech_page_module_has_model (SpeechPage  *page,
+                              const gchar *module,
+                              const gchar *language,
+                              const gchar *model)
+{
+  return speech_page_module_has_voice (page, module, language, model)
+         || speech_page_module_can_install (page, module, language, model);
 }
 
 /* The model the configured module speaks @language with: the model of its
@@ -591,10 +805,23 @@ speech_page_fill_models (SpeechPage *page)
       if (!speech_page_module_listed (page, page->modules[i]))
         continue;
       speech_page_module_models (page, page->modules[i], language, models);
-      /* sherpa-onnx first, as in the engine list */
+      /* sherpa-onnx first, as in the engine list; a module that lists no
+       * voices is not taken before a voice to download */
       if (models->len > before
+          && speech_page_module_lists_voices (page, page->modules[i])
           && (first == NULL || strcmp (page->modules[i], "sherpa-onnx") == 0))
         first = page->modules[i];
+    }
+
+  /* the models with a voice to download only, after the installed ones:
+   * the fallback below takes the first */
+  for (i = 0; i < page->installable->len; i++)
+    {
+      const Installable *item = g_ptr_array_index (page->installable, i);
+
+      if (speech_page_same_language (item->language, language)
+          && !g_ptr_array_find (models, item->model, NULL))
+        g_ptr_array_add (models, (gpointer) item->model);
     }
 
   if (page->model != NULL
@@ -610,6 +837,14 @@ speech_page_fill_models (SpeechPage *page)
    * choose by the voice type */
   if (selected == NULL && first != NULL)
     selected = speech_page_configured_model (page, first, language);
+  for (i = 0; selected == NULL && first == NULL
+              && i < page->installable->len; i++)
+    {
+      const Installable *item = g_ptr_array_index (page->installable, i);
+
+      if (speech_page_same_language (item->language, language))
+        selected = item->model;
+    }
   if (selected == NULL && models->len > 0)
     selected = g_ptr_array_index (models, 0);
 
@@ -723,6 +958,8 @@ speech_page_fill_modules (SpeechPage *page)
   GtkComboBoxText *combo = GTK_COMBO_BOX_TEXT (page->module_combo);
   const gchar     *model = speech_page_get_model (page);
   const gchar     *first = NULL;
+  const gchar     *offer = NULL;
+  gboolean         chosen;
   gchar           *current = NULL;
   gchar           *language;
   gboolean         found = FALSE;
@@ -732,6 +969,7 @@ speech_page_fill_modules (SpeechPage *page)
   language = speech_page_get_language (page);
   if (language != NULL && *language != '\0')
     current = speechd_config_get_language_module (page->config, language);
+  chosen = current != NULL;
   if (current == NULL)
     current = speechd_config_get (page->config, "DefaultModule");
 
@@ -739,7 +977,7 @@ speech_page_fill_modules (SpeechPage *page)
    * others, which are heavier or need their model installed by hand */
   for (i = 0; page->modules != NULL && page->modules[i] != NULL; i++)
     if (speech_page_module_listed (page, page->modules[i])
-        && speech_page_module_has_model (page, page->modules[i], language, model)
+        && speech_page_module_has_voice (page, page->modules[i], language, model)
         && (first == NULL || strcmp (page->modules[i], "sherpa-onnx") == 0))
       first = page->modules[i];
 
@@ -752,7 +990,7 @@ speech_page_fill_modules (SpeechPage *page)
    * variant for it. */
   if (first != NULL
       && (current == NULL || *current == '\0'
-          || !speech_page_module_has_model (page, current, language, model)))
+          || !speech_page_module_has_voice (page, current, language, model)))
     {
       gchar *gpu = NULL;
 
@@ -765,6 +1003,30 @@ speech_page_fill_modules (SpeechPage *page)
       speech_page_store_module (page, current);
       if (speechd_config_is_dirty (page->config))
         speech_page_queue_save (page);
+    }
+
+  /* No voice of the model anywhere: show a module that can download one,
+   * but keep the configuration until there is a voice. audio.cpp before
+   * sherpa-onnx. */
+  else if (first == NULL
+           && (current == NULL || !chosen
+               || !speech_page_module_has_model (page, current, language, model)))
+    {
+      for (i = 0; page->modules != NULL && page->modules[i] != NULL; i++)
+        if (speech_page_module_listed (page, page->modules[i])
+            && speech_page_module_can_install (page, page->modules[i],
+                                               language, model)
+            && (offer == NULL || strcmp (page->modules[i], "audiocpp") == 0))
+          offer = page->modules[i];
+      if (offer != NULL)
+        {
+          gchar *gpu = NULL;
+
+          if (current != NULL && g_str_has_suffix (current, "-vulkan-rs"))
+            gpu = speech_page_gpu_twin (page, offer);
+          g_free (current);
+          current = gpu != NULL ? gpu : g_strdup (offer);
+        }
     }
 
   gtk_combo_box_text_remove_all (combo);
@@ -1620,6 +1882,30 @@ speech_page_locale_language (void)
 
 
 
+/* The synthesizer was chosen before it had a voice: once one is there,
+ * save the module and take a voice */
+static void
+speech_page_take_downloaded (SpeechPage *page)
+{
+  const gchar *model = speech_page_get_model (page);
+  gchar       *module = speech_page_get_module (page);
+  gchar       *language = speech_page_get_language (page);
+
+  if (page->model != NULL && g_strcmp0 (page->model, model) == 0
+      && module != NULL && language != NULL && *language != '\0'
+      && gtk_combo_box_get_active_id (GTK_COMBO_BOX (page->voice_combo)) == NULL
+      && speech_page_module_has_voice (page, module, language, model))
+    {
+      speech_page_store_module (page, module);
+      speech_page_queue_save (page);
+      speech_page_ensure_voice (page, NULL);
+    }
+  g_free (module);
+  g_free (language);
+}
+
+
+
 /* The modules restart after the reload; ask for the list once they are up. */
 gboolean
 speech_page_refill_modules (gpointer data)
@@ -1650,6 +1936,7 @@ speech_page_refill_modules (gpointer data)
   page->updating = FALSE;
   speech_page_update_voices (page);
   speech_page_retry_if_empty (page);
+  speech_page_take_downloaded (page);
 
   return G_SOURCE_REMOVE;
 }

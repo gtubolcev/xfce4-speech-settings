@@ -166,10 +166,12 @@ msgstr "_Sprache:"
 #: src/speech-page.c:1667
 msgid ""
 "The speech synthesizer used when an application does not ask for another "
-"one. Only the ones with a voice for the language are offered."
+"one. Only the ones with a voice for the language, installed or to download, "
+"are offered."
 msgstr ""
 "Der Sprachsynthesizer, der verwendet wird, wenn eine Anwendung keinen "
-"anderen verlangt. Angeboten werden nur die mit einer Stimme für die Sprache."
+"anderen verlangt. Angeboten werden nur die mit einer Stimme für die Sprache, "
+"installiert oder zum Herunterladen."
 
 #: src/speech-page.c:1671
 msgid "_Synthesizer:"
