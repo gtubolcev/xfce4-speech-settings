@@ -76,6 +76,11 @@ typedef struct
   GFileMonitor  *load_monitor;
   /* the modules asked to load a voice, to let go when the dialog closes */
   GHashTable    *load_requested;
+  /* a graphics card variant asked to load: on failure the processor */
+  gchar         *gpu_trying;
+  /* what that fallback tells, until the next choice */
+  gchar         *load_note;
+  gboolean       prefer_device;  /* fill_modules: a synthesizer was chosen */
   /* the voices of the selected module, NULL-terminated, or NULL */
   SPDVoice     **voices;
   /* the modules of the server, and the languages each one has voices for */
@@ -185,6 +190,15 @@ void speech_page_update_voices (SpeechPage *page);
 gchar *speech_page_gpu_twin (SpeechPage  *page,
                              const gchar *module);
 void speech_page_sync_gpu (SpeechPage *page);
+void speech_page_keep_processor (const gchar *model,
+                                 const gchar *why);
+gchar *speech_page_default_device (SpeechPage  *page,
+                                   const gchar *module,
+                                   const gchar *language,
+                                   const gchar *model);
+/* speech-page.c */
+void speech_page_switch_device (SpeechPage  *page,
+                                const gchar *wanted);
 const gchar *speech_page_voice_model (const gchar *module,
                                       const gchar *voice);
 void speech_page_fill_models (SpeechPage *page);

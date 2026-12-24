@@ -999,7 +999,9 @@ speech_page_fill_modules (SpeechPage *page)
       if (gpu != NULL && !speech_page_module_speaks (page, gpu, language))
         g_clear_pointer (&gpu, g_free);
       g_free (current);
-      current = gpu != NULL ? gpu : g_strdup (first);
+      current = speech_page_default_device (page, gpu != NULL ? gpu : first,
+                                            language, model);
+      g_free (gpu);
       speech_page_store_module (page, current);
       if (speechd_config_is_dirty (page->config))
         speech_page_queue_save (page);
@@ -1025,8 +1027,32 @@ speech_page_fill_modules (SpeechPage *page)
           if (current != NULL && g_str_has_suffix (current, "-vulkan-rs"))
             gpu = speech_page_gpu_twin (page, offer);
           g_free (current);
-          current = gpu != NULL ? gpu : g_strdup (offer);
+          current = speech_page_default_device (page, gpu != NULL ? gpu : offer,
+                                                language, model);
+          g_free (gpu);
         }
+    }
+
+  /* the user chose this synthesizer: its device, also when the module
+   * stays */
+  else if (page->prefer_device && current != NULL && *current != '\0')
+    {
+      gchar *wanted = speech_page_default_device (page, current, language,
+                                                  model);
+
+      if (strcmp (wanted, current) != 0)
+        {
+          g_free (current);
+          current = wanted;
+          if (speech_page_module_has_voice (page, current, language, model))
+            {
+              speech_page_store_module (page, current);
+              if (speechd_config_is_dirty (page->config))
+                speech_page_queue_save (page);
+            }
+        }
+      else
+        g_free (wanted);
     }
 
   gtk_combo_box_text_remove_all (combo);
@@ -1405,6 +1431,122 @@ speech_page_has_gpu (void)
   return cached;
 }
 
+/* Whether the card is used without being asked: not with nouveau, whose
+ * Vulkan driver is slower than the processor on the old cards it serves
+ * (SPEECH_SETTINGS_FAKE_GPU=nouveau for tests) */
+static gboolean
+speech_page_gpu_by_default (void)
+{
+  const gchar *fake = g_getenv ("SPEECH_SETTINGS_FAKE_GPU");
+  GDir        *dir;
+  const gchar *name;
+  gboolean     found = FALSE;
+
+  if (fake != NULL)
+    return strcmp (fake, "nouveau") != 0;
+  if (g_file_test ("/dev/nvidia0", G_FILE_TEST_EXISTS))
+    return TRUE;
+  dir = g_dir_open ("/dev/dri", 0, NULL);
+  while (!found && dir != NULL && (name = g_dir_read_name (dir)) != NULL)
+    if (g_str_has_prefix (name, "renderD"))
+      {
+        gchar *link = g_build_filename ("/sys/class/drm", name, "device",
+                                        "driver", NULL);
+        gchar *driver = g_file_read_link (link, NULL);
+
+        found = driver == NULL || !g_str_has_suffix (driver, "/nouveau");
+        g_free (driver);
+        g_free (link);
+      }
+  if (dir != NULL)
+    g_dir_close (dir);
+
+  return found;
+}
+
+/* The synthesizers that stay on the processor, in the dialog's own file:
+ * [processor] <synthesizer>=user (switched there) or failed (the card could
+ * not load the voice) */
+#define DEVICE_FILE  "device.ini"
+#define DEVICE_GROUP "processor"
+
+static gchar *
+speech_page_device_path (void)
+{
+  return g_build_filename (g_get_user_config_dir (), "xfce4-speech-settings",
+                           DEVICE_FILE, NULL);
+}
+
+static gboolean
+speech_page_keeps_processor (const gchar *model)
+{
+  GKeyFile *file = g_key_file_new ();
+  gchar    *path = speech_page_device_path ();
+  gboolean  keeps;
+
+  keeps = model != NULL
+          && g_key_file_load_from_file (file, path, G_KEY_FILE_NONE, NULL)
+          && g_key_file_has_key (file, DEVICE_GROUP, model, NULL);
+  g_free (path);
+  g_key_file_free (file);
+
+  return keeps;
+}
+
+/* @why NULL forgets: the graphics card again */
+void
+speech_page_keep_processor (const gchar *model,
+                            const gchar *why)
+{
+  GKeyFile *file;
+  gchar    *path, *dir;
+
+  if (model == NULL)
+    return;
+  file = g_key_file_new ();
+  path = speech_page_device_path ();
+  dir = g_path_get_dirname (path);
+  g_key_file_load_from_file (file, path, G_KEY_FILE_KEEP_COMMENTS, NULL);
+  if (why != NULL)
+    g_key_file_set_string (file, DEVICE_GROUP, model, why);
+  else
+    g_key_file_remove_key (file, DEVICE_GROUP, model, NULL);
+  if (g_mkdir_with_parents (dir, 0700) == 0)
+    g_key_file_save_to_file (file, path, NULL);
+  g_free (dir);
+  g_free (path);
+  g_key_file_free (file);
+}
+
+/* The variant of @module to take when the user chooses a synthesizer: the
+ * graphics card one, unless the synthesizer stays on the processor. A
+ * variant without the voice is never taken. */
+gchar *
+speech_page_default_device (SpeechPage  *page,
+                            const gchar *module,
+                            const gchar *language,
+                            const gchar *model)
+{
+  gchar *base = speechd_module_cpu_variant (module);
+  gchar *wanted = NULL;
+
+  if (base == NULL)
+    base = g_strdup (module);
+  if (speech_page_keeps_processor (model))
+    wanted = g_strdup (base);
+  else if (speech_page_has_gpu () && speech_page_gpu_by_default ())
+    wanted = speech_page_gpu_twin (page, base);
+
+  if (wanted != NULL && g_strcmp0 (wanted, module) != 0
+      && !speech_page_module_has_voice (page, wanted, language, model)
+      && (speech_page_module_has_voice (page, module, language, model)
+          || !speech_page_module_can_install (page, wanted, language, model)))
+    g_clear_pointer (&wanted, g_free);
+  g_free (base);
+
+  return wanted != NULL ? wanted : g_strdup (module);
+}
+
 /* The runtime that runs @module on the graphics card, for the tooltip */
 static gchar *
 speech_page_gpu_runtime (const gchar *module)
@@ -1461,7 +1603,9 @@ speech_page_sync_gpu (SpeechPage *page)
       tip = g_strdup_printf (_("On the graphics card the synthesizer takes "
                                "little processor time, and on most cards it "
                                "speaks faster. The first start after an "
-                               "update of the graphics driver takes longer.\n"
+                               "update of the graphics driver takes longer. "
+                               "A synthesizer you switch to the processor "
+                               "stays there.\n"
                                "Runs with %s."), runtime);
       g_free (runtime);
     }

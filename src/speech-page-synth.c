@@ -343,6 +343,9 @@ speech_page_show_load_state (SpeechPage *page)
     gtk_widget_set_sensitive (page->speak_button,
                               !loading && page->pending_id == 0);
 
+  if (text == NULL)
+    text = g_strdup (page->load_note);
+
   if (text != NULL)
     {
       gtk_label_set_text (GTK_LABEL (page->load_label), text);
@@ -365,6 +368,47 @@ speech_page_show_load_state (SpeechPage *page)
   g_free (module);
 }
 
+/* The graphics card variant asked to load says how it went: after a failure
+ * the dialog goes back to the processor, and stays there for this
+ * synthesizer */
+static void
+speech_page_check_gpu_load (SpeechPage *page)
+{
+  gchar *path, *state = NULL, *module, *cpu;
+
+  if (page->gpu_trying == NULL)
+    return;
+  path = speech_page_runtime_path (page->gpu_trying, ".state");
+  g_file_get_contents (path, &state, NULL, NULL);
+  g_free (path);
+  if (state != NULL && g_str_has_prefix (state, "ready"))
+    g_clear_pointer (&page->gpu_trying, g_free);
+  if (state == NULL || !g_str_has_prefix (state, "failed"))
+    {
+      g_free (state);
+      return;
+    }
+  g_free (state);
+
+  module = speech_page_get_module (page);
+  cpu = g_strcmp0 (module, page->gpu_trying) == 0
+          ? speechd_module_cpu_variant (module) : NULL;
+  g_clear_pointer (&page->gpu_trying, g_free);
+  if (cpu != NULL && page->modules != NULL
+      && g_strv_contains ((const gchar *const *) page->modules, cpu))
+    {
+      speech_page_keep_processor (speech_page_get_model (page), "failed");
+      speech_page_begin_load (page);
+      speech_page_switch_device (page, cpu);
+      g_free (page->load_note);
+      page->load_note = g_strdup (_("The graphics card could not load the "
+                                    "voice: the processor is used."));
+      speech_page_show_load_state (page);
+    }
+  g_free (cpu);
+  g_free (module);
+}
+
 static void
 speech_page_load_state_changed (GFileMonitor     *monitor,
                                 GFile            *file,
@@ -380,8 +424,16 @@ speech_page_load_state_changed (GFileMonitor     *monitor,
       g_source_remove (page->pending_id);
       page->pending_id = 0;
     }
-  g_free (base);
   speech_page_show_load_state (page);
+  if (page->gpu_trying != NULL)
+    {
+      gchar *name = g_strconcat (page->gpu_trying, ".state", NULL);
+
+      if (strcmp (base, name) == 0)
+        speech_page_check_gpu_load (page);
+      g_free (name);
+    }
+  g_free (base);
 }
 
 /* the module did not answer: the voice was loaded already */
@@ -392,6 +444,8 @@ speech_page_pending_timeout (gpointer data)
 
   page->pending_id = 0;
   speech_page_show_load_state (page);
+  /* a failure the module remembers is not written again */
+  speech_page_check_gpu_load (page);
   return G_SOURCE_REMOVE;
 }
 
@@ -421,6 +475,7 @@ speech_page_watch_load_state (SpeechPage *page)
 void
 speech_page_begin_load (SpeechPage *page)
 {
+  g_clear_pointer (&page->load_note, g_free);
   if (page->pending_id != 0)
     g_source_remove (page->pending_id);
   page->pending_id = g_timeout_add (PENDING_TIMEOUT_MS,
@@ -464,6 +519,14 @@ speech_page_request_load (SpeechPage *page)
           if (g_file_set_contents (path, text, -1, NULL))
             {
               g_hash_table_add (page->load_requested, g_strdup (module));
+              g_clear_pointer (&page->gpu_trying, g_free);
+              {
+                gchar *cpu = speechd_module_cpu_variant (module);
+
+                if (cpu != NULL)
+                  page->gpu_trying = g_strdup (module);
+                g_free (cpu);
+              }
               /* the module looks at the request every 2 s (CONFIG_CHECK_MS
                * in linux-tts) and writes .state only when it loads */
               if (page->pending_id != 0)

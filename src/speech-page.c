@@ -642,8 +642,21 @@ speech_page_module_changed (GtkComboBox *combo,
   speech_page_begin_load (page);
   /* the same voice in the other engine, when it has it */
   voice = g_strdup (gtk_combo_box_get_active_id (GTK_COMBO_BOX (page->voice_combo)));
-  speech_page_use_module (page, module);
-  speech_page_ensure_voice (page, voice);
+  {
+    gchar *language = speech_page_get_language (page);
+    gchar *wanted = speech_page_default_device (page, module, language,
+                                                speech_page_get_model (page));
+
+    if (strcmp (wanted, module) != 0)
+      speech_page_switch_device (page, wanted);
+    else
+      {
+        speech_page_use_module (page, module);
+        speech_page_ensure_voice (page, voice);
+      }
+    g_free (wanted);
+    g_free (language);
+  }
   g_free (voice);
 }
 
@@ -673,7 +686,9 @@ speech_page_model_changed (GtkComboBox *combo,
   page->model = g_strdup (model);
 
   page->updating = TRUE;
+  page->prefer_device = TRUE;
   speech_page_fill_modules (page);
+  page->prefer_device = FALSE;
   page->updating = FALSE;
   module = speech_page_get_module (page);
   if (module != NULL && *module != '\0')
@@ -684,6 +699,32 @@ speech_page_model_changed (GtkComboBox *combo,
   g_free (module);
 }
 
+/* @wanted is the other variant of the module in use: configures it, with
+ * the same voice */
+void
+speech_page_switch_device (SpeechPage  *page,
+                           const gchar *wanted)
+{
+  gchar   *voice = g_strdup (gtk_combo_box_get_active_id (
+                               GTK_COMBO_BOX (page->voice_combo)));
+  gboolean updating = page->updating;
+  /* @wanted may be a string of the list filled again below */
+  gchar   *module = g_strdup (wanted);
+
+  speech_page_store_module (page, module);
+  page->updating = TRUE;
+  speech_page_fill_modules (page);
+  page->updating = updating;
+  speech_page_use_module (page, module);
+  /* the same voice on the other device, also over the one configured
+   * there ("changed" saves it) */
+  if (voice != NULL)
+    gtk_combo_box_set_active_id (GTK_COMBO_BOX (page->voice_combo), voice);
+  speech_page_ensure_voice (page, NULL);
+  g_free (module);
+  g_free (voice);
+}
+
 /* Switches between the module and its "-vulkan-rs" variant; the engine
  * entry stands for both and takes the id of the one in use */
 static void
@@ -692,7 +733,6 @@ speech_page_gpu_toggled (GObject    *button,
                          SpeechPage *page)
 {
   gchar   *module, *base, *wanted;
-  gboolean updating = page->updating;
 
   if (page->updating)
     return;
@@ -705,23 +745,13 @@ speech_page_gpu_toggled (GObject    *button,
   wanted = gtk_switch_get_active (GTK_SWITCH (button))
              ? speech_page_gpu_twin (page, base) : g_strdup (base);
 
-  if (wanted != NULL && g_strcmp0 (wanted, module) != 0)
-    {
-      gchar *voice = g_strdup (gtk_combo_box_get_active_id (
-                                 GTK_COMBO_BOX (page->voice_combo)));
+  /* the user's choice of device is kept for this synthesizer */
+  speech_page_keep_processor (speech_page_get_model (page),
+                              gtk_switch_get_active (GTK_SWITCH (button))
+                                ? NULL : "user");
 
-      speech_page_store_module (page, wanted);
-      page->updating = TRUE;
-      speech_page_fill_modules (page);
-      page->updating = updating;
-      speech_page_use_module (page, wanted);
-      /* the same voice on the other device, also over the one configured
-       * there ("changed" saves it) */
-      if (voice != NULL)
-        gtk_combo_box_set_active_id (GTK_COMBO_BOX (page->voice_combo), voice);
-      speech_page_ensure_voice (page, NULL);
-      g_free (voice);
-    }
+  if (wanted != NULL && g_strcmp0 (wanted, module) != 0)
+    speech_page_switch_device (page, wanted);
   else
     {
       /* nothing to load: end what speech_page_begin_load () started */
@@ -1274,6 +1304,8 @@ speech_page_free (gpointer data)
 
   speech_page_release_loads (page);
   g_hash_table_destroy (page->load_requested);
+  g_free (page->gpu_trying);
+  g_free (page->load_note);
   if (page->load_monitor != NULL)
     {
       g_signal_handlers_disconnect_by_data (page->load_monitor, page);

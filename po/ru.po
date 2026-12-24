@@ -641,11 +641,12 @@ msgstr "На видеокарте у этого синтезатора нет г
 msgid ""
 "On the graphics card the synthesizer takes little processor time, and on "
 "most cards it speaks faster. The first start after an update of the graphics "
-"driver takes longer.\n"
+"driver takes longer. A synthesizer you switch to "
+"the processor stays there.\n"
 "Runs with %s."
 msgstr ""
 "На видеокарте синтезатор почти не занимает процессор и на большинстве карт "
-"говорит быстрее. Первый запуск после обновления видеодрайвера дольше.\n"
+"говорит быстрее. Первый запуск после обновления видеодрайвера дольше. Синтезатор, переключённый на процессор, так на нём и остаётся.\n"
 "Работает через %s."
 
 #: src/speech-page-voices.c:1489
@@ -1031,6 +1032,10 @@ msgstr "PackageKit остановился"
 #, c-format
 msgid "the archive is damaged or not supported (%s)"
 msgstr "архив повреждён или не поддерживается (%s)"
+
+#: src/speech-page-synth.c
+msgid "The graphics card could not load the voice: the processor is used."
+msgstr "Видеокарта не смогла загрузить голос: используется процессор."
 
 #, c-format
 #~ msgid "%s (install %s)"
