@@ -404,6 +404,10 @@ speech_page_grid_add_at (GtkWidget   *grid,
        * with "…" (user, 2026-11-25: the lists were too wide) */
       speech_page_ellipsize_combo (widget);
       gtk_size_group_add_widget (combo_size_group, widget);
+      /* a wider window widens the lists and the test text, not the
+       * column to their right (user, 2026-12-24) */
+      if (column == 0)
+        gtk_widget_set_hexpand (widget, TRUE);
     }
   gtk_grid_attach (GTK_GRID (grid), widget, column + 1, row, 1, 1);
 }
@@ -1319,7 +1323,6 @@ speech_page_add_close (GtkWidget *widget,
   gtk_box_set_homogeneous (GTK_BOX (hbox), TRUE);
   gtk_widget_set_margin_start (hbox, 12);
   gtk_size_group_add_widget (right_size_group, hbox);
-  gtk_widget_set_hexpand (hbox, TRUE);
   gtk_box_pack_start (GTK_BOX (hbox), gtk_label_new (NULL), TRUE, TRUE, 0);
   gtk_box_pack_start (GTK_BOX (hbox), button, TRUE, TRUE, 0);
 
@@ -2079,7 +2082,7 @@ speech_page_new (void)
   gtk_grid_attach (GTK_GRID (grid), label, 0, 0, 1, 1);
   /* the combos decide the width, not the text */
   gtk_widget_set_halign (scrolled, GTK_ALIGN_FILL);
-  gtk_widget_set_hexpand (scrolled, FALSE);
+  gtk_widget_set_hexpand (scrolled, TRUE);
   gtk_size_group_add_widget (combo_size_group, scrolled);
   gtk_grid_attach (GTK_GRID (grid), scrolled, 1, 0, 1, 1);
 
@@ -2087,7 +2090,6 @@ speech_page_new (void)
   gtk_box_set_homogeneous (GTK_BOX (hbox), TRUE);
   gtk_widget_set_margin_start (hbox, 12);
   gtk_size_group_add_widget (right_size_group, hbox);
-  gtk_widget_set_hexpand (hbox, TRUE);
   gtk_widget_set_valign (hbox, GTK_ALIGN_START);
   gtk_grid_attach (GTK_GRID (grid), hbox, 2, 0, 1, 1);
 
