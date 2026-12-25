@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xfce4-speech-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:46+0100\n"
+"POT-Creation-Date: 2026-12-25 03:33+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -57,7 +57,7 @@ msgstr ""
 msgid "The speech settings are already open in another window."
 msgstr ""
 
-#: src/main.c:304 src/main.c:306 src/voice-installer.c:1344
+#: src/main.c:304 src/main.c:306 src/voice-installer.c:1379
 msgid "_Close"
 msgstr ""
 
@@ -93,91 +93,91 @@ msgstr ""
 msgid "Automatic"
 msgstr ""
 
-#: src/speech-page.c:183 src/speech-page.c:1129
+#: src/speech-page.c:183 src/speech-page.c:1182
 #, c-format
 msgid "Failed to apply the settings: %s"
 msgstr ""
 
-#: src/speech-page.c:452
+#: src/speech-page.c:456
 msgid "Normal"
 msgstr ""
 
-#: src/speech-page.c:516
+#: src/speech-page.c:520
 #, c-format
 msgid "Cannot connect to Speech Dispatcher: %s"
 msgstr ""
 
-#: src/speech-page.c:517 src/voice-packagekit.c:172
+#: src/speech-page.c:521 src/voice-packagekit.c:172
 msgid "unknown error"
 msgstr ""
 
-#: src/speech-page.c:582
+#: src/speech-page.c:586
 #, c-format
 msgid "Failed to save the voice: %s"
 msgstr ""
 
-#: src/speech-page.c:1042
+#: src/speech-page.c:1095
 msgid "This synthesizer has no voices to download yet."
 msgstr ""
 
-#: src/speech-page.c:1203
+#: src/speech-page.c:1256
 msgid "Speech Dispatcher did not accept the text."
 msgstr ""
 
-#: src/speech-page.c:1589
+#: src/speech-page.c:1650
 #, c-format
 msgid "Failed to read the settings: %s"
 msgstr ""
 
-#: src/speech-page.c:1605
+#: src/speech-page.c:1666
 msgid "_Use All"
 msgstr ""
 
-#: src/speech-page.c:1609
+#: src/speech-page.c:1670
 msgid ""
 "Your settings list the synthesizers to load, so synthesizers installed later "
 "are not offered. Use all installed synthesizers?"
 msgstr ""
 
 #. Voice
-#: src/speech-page.c:1629 src/voice-installer.c:1385
+#: src/speech-page.c:1690 src/voice-installer.c:1420
 msgid "Voice"
 msgstr ""
 
-#: src/speech-page.c:1640
+#: src/speech-page.c:1701
 msgid ""
 "A language from the list, or a code like “en-US” or “pt-BR”. Most "
 "applications set the language themselves."
 msgstr ""
 
-#: src/speech-page.c:1643 src/voice-installer.c:1359
+#: src/speech-page.c:1704 src/voice-installer.c:1394
 msgid "_Language:"
 msgstr ""
 
-#: src/speech-page.c:1667
+#: src/speech-page.c:1728
 msgid ""
 "The speech synthesizer used when an application does not ask for another "
 "one. Only the ones with a voice for the language, installed or to download, "
 "are offered."
 msgstr ""
 
-#: src/speech-page.c:1671
+#: src/speech-page.c:1733
 msgid "_Synthesizer:"
 msgstr ""
 
-#: src/speech-page.c:1676
+#: src/speech-page.c:1738
 msgid ""
 "The speech dispatcher module that runs the synthesizer, and the runtime it "
 "uses. A choice when more than one can run it."
 msgstr ""
 
-#: src/speech-page.c:1679
+#: src/speech-page.c:1741
 msgid "_Engine:"
 msgstr ""
 
 #. TRANSLATORS: first start of the dialog; %s are the synthesizer
 #. * and the name of the language (from iso-codes, "German")
-#: src/speech-page.c:1698
+#: src/speech-page.c:1760
 #, c-format
 msgid ""
 "Speech now uses the synthesizer %s for the language %s. Its voice is kept "
@@ -185,159 +185,159 @@ msgid ""
 "chosen below."
 msgstr ""
 
-#: src/speech-page.c:1734
+#: src/speech-page.c:1796
 msgid "_Voice:"
 msgstr ""
 
-#: src/speech-page.c:1743
+#: src/speech-page.c:1805
 msgid "The synthesizer maps these types to its own voices"
 msgstr ""
 
-#: src/speech-page.c:1745
+#: src/speech-page.c:1807
 msgid "Voice _type:"
 msgstr ""
 
-#: src/speech-page.c:1755
+#: src/speech-page.c:1817
 msgid "_Load at start"
 msgstr ""
 
-#: src/speech-page.c:1757
+#: src/speech-page.c:1819
 msgid ""
 "Load the synthesizer when the speech server starts: the first message is "
 "spoken sooner. Otherwise it is loaded when chosen here or with the first "
 "message."
 msgstr ""
 
-#: src/speech-page.c:1764
+#: src/speech-page.c:1826
 msgid "_Keep loaded"
 msgstr ""
 
-#: src/speech-page.c:1766
+#: src/speech-page.c:1828
 msgid ""
 "Keep the synthesizer in memory. Otherwise it is freed after five minutes "
 "without speech and loaded again with the next message."
 msgstr ""
 
 #. TRANSLATORS: the processor, left of the switch to the graphics card
-#: src/speech-page.c:1775
+#: src/speech-page.c:1837
 msgid "CPU"
 msgstr ""
 
 #. TRANSLATORS: the graphics card, right of the switch
-#: src/speech-page.c:1781
+#: src/speech-page.c:1843
 msgid "_GPU"
 msgstr ""
 
-#: src/speech-page.c:1850
+#: src/speech-page.c:1912
 msgid "_Rate:"
 msgstr ""
 
-#: src/speech-page.c:1851
+#: src/speech-page.c:1913
 msgid "Slower"
 msgstr ""
 
-#: src/speech-page.c:1851
+#: src/speech-page.c:1913
 msgid "Faster"
 msgstr ""
 
-#: src/speech-page.c:1853
+#: src/speech-page.c:1915
 msgid "_Pitch:"
 msgstr ""
 
-#: src/speech-page.c:1854
+#: src/speech-page.c:1916
 msgid "Lower"
 msgstr ""
 
-#: src/speech-page.c:1854
+#: src/speech-page.c:1916
 msgid "Higher"
 msgstr ""
 
-#: src/speech-page.c:1856
+#: src/speech-page.c:1918
 msgid "_Volume:"
 msgstr ""
 
-#: src/speech-page.c:1857
+#: src/speech-page.c:1919
 msgid "Quieter"
 msgstr ""
 
-#: src/speech-page.c:1857
+#: src/speech-page.c:1919
 msgid "Louder"
 msgstr ""
 
 #. Reading
-#: src/speech-page.c:1860
+#: src/speech-page.c:1922
 msgid "Reading"
 msgstr ""
 
-#: src/speech-page.c:1873
+#: src/speech-page.c:1935
 msgid "P_unctuation:"
 msgstr ""
 
-#: src/speech-page.c:1874
+#: src/speech-page.c:1936
 msgid "_Capital letters:"
 msgstr ""
 
-#: src/speech-page.c:1899
+#: src/speech-page.c:1961
 msgid "_Output:"
 msgstr ""
 
-#: src/speech-page.c:1905
+#: src/speech-page.c:1967
 msgid "_Homographs:"
 msgstr ""
 
-#: src/speech-page.c:1926
+#: src/speech-page.c:1988
 msgid "Cancel"
 msgstr ""
 
-#: src/speech-page.c:1935
+#: src/speech-page.c:1997
 msgid "_Normalizer:"
 msgstr ""
 
-#: src/speech-page.c:1962
+#: src/speech-page.c:2024
 msgid "Save to _file:"
 msgstr ""
 
-#: src/speech-page.c:1964
+#: src/speech-page.c:2026
 msgid ""
 "For debugging: while it speaks, the selected synthesizer also writes each "
 "message to output1.wav, output2.wav and so on in the folder below, and the "
 "text the voice got, after numbers and stress, to output1.txt and so on."
 msgstr ""
 
-#: src/speech-page.c:1985
+#: src/speech-page.c:2047
 msgid ""
 "A full path or ~/...; the folder is created when needed. Enter or leaving "
 "the field saves it."
 msgstr ""
 
-#: src/speech-page.c:1988
+#: src/speech-page.c:2050
 msgid "_Browse…"
 msgstr ""
 
 #. Test
-#: src/speech-page.c:2003
+#: src/speech-page.c:2065
 msgid "Test"
 msgstr ""
 
-#: src/speech-page.c:2018 src/speech-page.c:2020
+#: src/speech-page.c:2080 src/speech-page.c:2082
 msgid "This is how your computer speaks."
 msgstr ""
 
-#: src/speech-page.c:2025
+#: src/speech-page.c:2087
 msgid ""
 "Ctrl+Enter speaks the text. Most Russian voices take \"+\" before a vowel as "
 "its stress: зам+ок."
 msgstr ""
 
-#: src/speech-page.c:2050
+#: src/speech-page.c:2112
 msgid "Te_xt:"
 msgstr ""
 
-#: src/speech-page.c:2072
+#: src/speech-page.c:2133
 msgid "_Speak"
 msgstr ""
 
-#: src/speech-page.c:2079
+#: src/speech-page.c:2140
 msgid "S_top"
 msgstr ""
 
@@ -346,56 +346,65 @@ msgstr ""
 msgid "Failed to save the setting: %s"
 msgstr ""
 
-#: src/speech-page-synth.c:323 src/speech-page-synth.c:337
+#: src/speech-page-synth.c:392 src/speech-page-synth.c:406
 msgid "Loading the voice…"
 msgstr ""
 
-#: src/speech-page-synth.c:326
+#: src/speech-page-synth.c:395
 #, c-format
 msgid "The voice could not be loaded: %s"
 msgstr ""
 
-#: src/speech-page-synth.c:709
+#. the spinner, but "Test" stays usable
+#: src/speech-page-synth.c:418
+msgid "Synthesizing…"
+msgstr ""
+
+#: src/speech-page-synth.c:479
+msgid "The graphics card could not load the voice: the processor is used."
+msgstr ""
+
+#: src/speech-page-synth.c:855
 msgid "Most frequent reading"
 msgstr ""
 
-#: src/speech-page-synth.c:710
+#: src/speech-page-synth.c:856
 msgid "A homograph gets its most frequent stress: за́мок, все."
 msgstr ""
 
-#: src/speech-page-synth.c:711
+#: src/speech-page-synth.c:857
 msgid "Rules"
 msgstr ""
 
-#: src/speech-page-synth.c:712
+#: src/speech-page-synth.c:858
 msgid "Rules read the neighbouring words: висячий замо́к, у реки́. No download."
 msgstr ""
 
-#: src/speech-page-synth.c:713
+#: src/speech-page-synth.c:859
 msgid "Rules + RUAccent small"
 msgstr ""
 
-#: src/speech-page-synth.c:714
+#: src/speech-page-synth.c:860
 msgid ""
 "The rules, then the small RUAccent model for the other homographs and for ё "
 "(все/всё): about 55 MB, fast."
 msgstr ""
 
-#: src/speech-page-synth.c:716
+#: src/speech-page-synth.c:862
 msgid "Rules + RUAccent large"
 msgstr ""
 
-#: src/speech-page-synth.c:717
+#: src/speech-page-synth.c:863
 msgid ""
 "The rules, then the large RUAccent model: about 380 MB, a little more "
 "accurate, slower."
 msgstr ""
 
-#: src/speech-page-synth.c:719
+#: src/speech-page-synth.c:865
 msgid "Silero Stress"
 msgstr ""
 
-#: src/speech-page-synth.c:720
+#: src/speech-page-synth.c:866
 msgid ""
 "The Silero Stress model (MIT) decides the homographs from the context and "
 "stresses the words the dictionary lacks: about 53 MB. Needs libaudiocpp."
@@ -403,342 +412,347 @@ msgstr ""
 
 #. TRANSLATORS: a choice whose model is not downloaded yet; %s is the
 #. * choice, it downloads when chosen
-#: src/speech-page-synth.c:789
+#: src/speech-page-synth.c:935
 #, c-format
 msgid "%s (downloads)"
 msgstr ""
 
-#: src/speech-page-synth.c:877
+#: src/speech-page-synth.c:1023
 msgid "Not enough free disk space for the model."
 msgstr ""
 
-#: src/speech-page-synth.c:879
+#: src/speech-page-synth.c:1025
 msgid "The downloaded model is damaged (checksum mismatch)."
 msgstr ""
 
-#: src/speech-page-synth.c:881
+#: src/speech-page-synth.c:1027
 msgid "The model could not be downloaded. Check the network connection."
 msgstr ""
 
-#: src/speech-page-synth.c:883
+#: src/speech-page-synth.c:1029
 msgid "Another installation is running. Try again when it is done."
 msgstr ""
 
-#: src/speech-page-synth.c:884 src/speech-page-synth.c:959
-#: src/speech-page-synth.c:981
+#: src/speech-page-synth.c:1030 src/speech-page-synth.c:1105
+#: src/speech-page-synth.c:1127
 msgid "The model could not be installed."
 msgstr ""
 
-#: src/speech-page-synth.c:913
+#: src/speech-page-synth.c:1059
 #, c-format
 msgid "Downloading… %.0f of %.0f MB"
 msgstr ""
 
-#: src/speech-page-synth.c:917 src/voice-installer.c:943
+#: src/speech-page-synth.c:1063 src/voice-installer.c:978
 msgid "Downloading…"
 msgstr ""
 
-#: src/speech-page-synth.c:924 src/voice-source-audiocpp.c:421
+#: src/speech-page-synth.c:1070 src/voice-source-audiocpp.c:422
 msgid "Checking…"
 msgstr ""
 
-#: src/speech-page-synth.c:1025
+#: src/speech-page-synth.c:1171
 msgid ""
 "The model installer is missing. Install the package linux-tts-ruaccent-"
 "installer."
 msgstr ""
 
-#: src/speech-page-synth.c:1047
+#: src/speech-page-synth.c:1193
 msgid "Starting…"
 msgstr ""
 
-#: src/speech-page-synth.c:1105
+#: src/speech-page-synth.c:1251
 msgid "rn (built in)"
 msgstr ""
 
-#: src/speech-page-synth.c:1106
+#: src/speech-page-synth.c:1252
 msgid "The default: a C port of ru-normalizr with its quirks fixed."
 msgstr ""
 
-#: src/speech-page-synth.c:1107
+#: src/speech-page-synth.c:1253
 msgid "NormNorm"
 msgstr ""
 
-#: src/speech-page-synth.c:1108
+#: src/speech-page-synth.c:1254
 msgid ""
 "NormNorm (MIT or Apache-2.0), a Rust normalizer with a morphological "
 "dictionary (OpenCorpora, CC BY-SA 3.0). Fixes of rn do not apply."
 msgstr ""
 
-#: src/speech-page-synth.c:1110
+#: src/speech-page-synth.c:1256
 msgid "ru-tn-prolog"
 msgstr ""
 
-#: src/speech-page-synth.c:1111
+#: src/speech-page-synth.c:1257
 msgid "ru-tn-prolog (MIT), rules in SWI-Prolog. Fixes of rn do not apply."
 msgstr ""
 
-#: src/speech-page-synth.c:1112
+#: src/speech-page-synth.c:1258
 msgid "ru-normalizr"
 msgstr ""
 
-#: src/speech-page-synth.c:1113
+#: src/speech-page-synth.c:1259
 msgid "The Python original of rn: slower, about 50 MB of memory."
 msgstr ""
 
 #. TRANSLATORS: a normalizer whose package is not installed; %s is its name
-#: src/speech-page-synth.c:1187
+#: src/speech-page-synth.c:1333
 #, c-format
 msgid "%s (not installed)"
 msgstr ""
 
-#: src/speech-page-synth.c:1202
+#: src/speech-page-synth.c:1348
 msgid "Built in"
 msgstr ""
 
-#: src/speech-page-synth.c:1205
+#: src/speech-page-synth.c:1351
 msgid ""
 "This synthesizer has its own text normalizer for numbers, dates and Latin "
 "words (built in); ours is not used. Stress marks and homographs are still "
 "ours."
 msgstr ""
 
-#: src/speech-page-synth.c:1245
+#: src/speech-page-synth.c:1391
 msgid ""
 "This normalizer is not installed. Install its package (speech-dispatcher-"
 "text-normalizer-normnorm, speech-dispatcher-text-normalizer-prolog or speech-"
 "dispatcher-ru-normalizr)."
 msgstr ""
 
-#: src/speech-page-synth.c:1283
+#: src/speech-page-synth.c:1429
 msgid "The folder for the copy must be a full path, such as ~/speech-copy."
 msgstr ""
 
-#: src/speech-page-synth.c:1356
+#: src/speech-page-synth.c:1502
 msgid "Folder for the Copy"
 msgstr ""
 
-#: src/speech-page-synth.c:1359
+#: src/speech-page-synth.c:1505
 msgid "_Select"
 msgstr ""
 
-#: src/speech-page-synth.c:1359
+#: src/speech-page-synth.c:1505
 msgid "_Cancel"
 msgstr ""
 
-#: src/speech-page-voices.c:52
+#: src/speech-page-voices.c:53
 msgid "Male 1"
 msgstr ""
 
-#: src/speech-page-voices.c:53
+#: src/speech-page-voices.c:54
 msgid "Male 2"
 msgstr ""
 
-#: src/speech-page-voices.c:54
+#: src/speech-page-voices.c:55
 msgid "Male 3"
 msgstr ""
 
-#: src/speech-page-voices.c:55
+#: src/speech-page-voices.c:56
 msgid "Female 1"
 msgstr ""
 
-#: src/speech-page-voices.c:56
+#: src/speech-page-voices.c:57
 msgid "Female 2"
 msgstr ""
 
-#: src/speech-page-voices.c:57
+#: src/speech-page-voices.c:58
 msgid "Female 3"
 msgstr ""
 
-#: src/speech-page-voices.c:58
+#: src/speech-page-voices.c:59
 msgid "Child, male"
 msgstr ""
 
-#: src/speech-page-voices.c:59
+#: src/speech-page-voices.c:60
 msgid "Child, female"
 msgstr ""
 
 #. TRANSLATORS: a voice named by its kind and number: "male 1"
-#: src/speech-page-voices.c:334
+#: src/speech-page-voices.c:520
 #, c-format
 msgctxt "voice name"
 msgid "male %s"
 msgstr ""
 
-#: src/speech-page-voices.c:335
+#: src/speech-page-voices.c:521
 #, c-format
 msgctxt "voice name"
 msgid "female %s"
 msgstr ""
 
-#: src/speech-page-voices.c:636
+#: src/speech-page-voices.c:871
 msgid "More Synthesizers…"
 msgstr ""
 
 #. TRANSLATORS: a synthesizer without a voice for the language
-#: src/speech-page-voices.c:801
+#: src/speech-page-voices.c:1089
 #, c-format
 msgid "%s (no voice)"
 msgstr ""
 
-#: src/speech-page-voices.c:1186
+#: src/speech-page-voices.c:1590
 msgid "This synthesizer runs on the processor only."
 msgstr ""
 
-#: src/speech-page-voices.c:1188
+#: src/speech-page-voices.c:1592
 msgid "No graphics card was found."
 msgstr ""
 
-#: src/speech-page-voices.c:1190
+#: src/speech-page-voices.c:1594
 msgid "On the graphics card this synthesizer has no voice for the language."
 msgstr ""
 
 #. TRANSLATORS: %s is the runtime, as "ONNX Runtime, Vulkan"
-#: src/speech-page-voices.c:1199
+#: src/speech-page-voices.c:1603
 #, c-format
 msgid ""
 "On the graphics card the synthesizer takes little processor time, and on "
 "most cards it speaks faster. The first start after an update of the graphics "
-"driver takes longer.\n"
+"driver takes longer. A synthesizer you switch to the processor stays there.\n"
 "Runs with %s."
 msgstr ""
 
-#: src/speech-page-voices.c:1489
+#: src/speech-page-voices.c:1933
 msgid "Add voices…"
 msgstr ""
 
-#: src/speech-page-voices.c:1511
+#: src/speech-page-voices.c:1955
 msgid "The synthesizer has no voice for this language"
 msgstr ""
 
-#: src/speech-page-voices.c:1515
+#: src/speech-page-voices.c:1959
 msgid "This synthesizer chooses its voice by the voice type"
 msgstr ""
 
-#: src/speech-page-voices.c:1519
+#: src/speech-page-voices.c:1963
 msgid "The voice for this language, kept in the synthesizer's settings"
 msgstr ""
 
-#: src/voice-installer.c:116
+#: src/voice-installer.c:127
 msgid "Installed"
 msgstr ""
 
-#: src/voice-installer.c:118
+#: src/voice-installer.c:129
 msgid "Installed with the system"
 msgstr ""
 
-#: src/voice-installer.c:120
+#: src/voice-installer.c:131
 msgid "Available"
 msgstr ""
 
-#: src/voice-installer.c:361
+#: src/voice-installer.c:266
+#, c-format
+msgid "see %s"
+msgstr ""
+
+#: src/voice-installer.c:396
 #, c-format
 msgid "Licence: %s"
 msgstr ""
 
-#: src/voice-installer.c:543
+#: src/voice-installer.c:578
 msgid "All languages"
 msgstr ""
 
-#: src/voice-installer.c:561
+#: src/voice-installer.c:596
 #, c-format
 msgid "%s: nothing for this language yet"
 msgstr ""
 
-#: src/voice-installer.c:602 src/voice-source-piper.c:428
+#: src/voice-installer.c:637 src/voice-source-piper.c:431
 #: src/voice-source-rhvoice.c:518
 msgid "The list of voices is damaged"
 msgstr ""
 
-#: src/voice-installer.c:617
+#: src/voice-installer.c:652
 msgid "The list of voices is empty"
 msgstr ""
 
-#: src/voice-installer.c:680 src/voice-installer.c:735
+#: src/voice-installer.c:715 src/voice-installer.c:770
 msgid "The list of voices is too big"
 msgstr ""
 
-#: src/voice-installer.c:697
+#: src/voice-installer.c:732
 msgid "The list of voices could not be updated; an older one is shown."
 msgstr ""
 
-#: src/voice-installer.c:701 src/voice-installer.c:744
-#: src/voice-installer.c:777
+#: src/voice-installer.c:736 src/voice-installer.c:779
+#: src/voice-installer.c:812
 #, c-format
 msgid "The list of voices could not be loaded: %s"
 msgstr ""
 
-#: src/voice-installer.c:732
+#: src/voice-installer.c:767
 msgid "the program that lists them failed"
 msgstr ""
 
-#: src/voice-installer.c:778
+#: src/voice-installer.c:813
 msgid "not installed"
 msgstr ""
 
-#: src/voice-installer.c:785 src/voice-installer.c:804
+#: src/voice-installer.c:820 src/voice-installer.c:839
 msgid "Loading the list of voices…"
 msgstr ""
 
-#: src/voice-installer.c:880
+#: src/voice-installer.c:915
 msgid "the download was cut short"
 msgstr ""
 
-#: src/voice-installer.c:890 src/voice-installer.c:932
-#: src/voice-source-piper.c:720
+#: src/voice-installer.c:925 src/voice-installer.c:967
+#: src/voice-source-piper.c:723
 msgid "the download is too big"
 msgstr ""
 
-#: src/voice-installer.c:987 src/voice-installer.c:1055
-#: src/voice-source-audiocpp.c:505 src/voice-source-piper.c:797
+#: src/voice-installer.c:1022 src/voice-installer.c:1090
+#: src/voice-source-audiocpp.c:506 src/voice-source-piper.c:800
 msgid "Connecting…"
 msgstr ""
 
-#: src/voice-installer.c:1016
+#: src/voice-installer.c:1051
 #, c-format
 msgid "The voice could not be installed: %s"
 msgstr ""
 
-#: src/voice-installer.c:1087
+#: src/voice-installer.c:1122
 #, c-format
 msgid "The voice could not be removed: %s"
 msgstr ""
 
-#: src/voice-installer.c:1194
+#: src/voice-installer.c:1229
 msgid "Stop installing the voice?"
 msgstr ""
 
-#: src/voice-installer.c:1196
+#: src/voice-installer.c:1231
 msgid ""
 "The voice is still being downloaded. If the window is closed, the download "
 "stops and the voice is not installed."
 msgstr ""
 
-#: src/voice-installer.c:1200
+#: src/voice-installer.c:1235
 msgid "_Continue Downloading"
 msgstr ""
 
-#: src/voice-installer.c:1201
+#: src/voice-installer.c:1236
 msgid "_Stop and Close"
 msgstr ""
 
-#: src/voice-installer.c:1342
+#: src/voice-installer.c:1377
 msgid "_Remove"
 msgstr ""
 
-#: src/voice-installer.c:1343
+#: src/voice-installer.c:1378
 msgid "_Install"
 msgstr ""
 
-#: src/voice-installer.c:1384
+#: src/voice-installer.c:1419
 msgid "Language"
 msgstr ""
 
-#: src/voice-installer.c:1390
+#: src/voice-installer.c:1425
 msgid "Size"
 msgstr ""
 
-#: src/voice-installer.c:1391
+#: src/voice-installer.c:1426
 msgid "State"
 msgstr ""
 
@@ -747,7 +761,7 @@ msgid "The list of synthesizers is damaged"
 msgstr ""
 
 #. TRANSLATORS: %s are the names of packages
-#: src/voice-source-audiocpp.c:279 src/voice-source-audiocpp.c:560
+#: src/voice-source-audiocpp.c:279 src/voice-source-audiocpp.c:561
 #, c-format
 msgid "needs the packages %s"
 msgstr ""
@@ -761,81 +775,87 @@ msgstr ""
 msgid "the installer stopped unexpectedly"
 msgstr ""
 
-#: src/voice-source-audiocpp.c:344
+#: src/voice-source-audiocpp.c:342
+msgid "no reason given"
+msgstr ""
+
+#: src/voice-source-audiocpp.c:345
 #, c-format
 msgid "not enough free disk space (%s)"
 msgstr ""
 
-#: src/voice-source-audiocpp.c:346
+#: src/voice-source-audiocpp.c:347
 #, c-format
 msgid "a downloaded file is not the expected one (%s)"
 msgstr ""
 
-#: src/voice-source-audiocpp.c:348
+#: src/voice-source-audiocpp.c:349
 #, c-format
 msgid "the download failed (%s)"
 msgstr ""
 
-#: src/voice-source-audiocpp.c:350
+#: src/voice-source-audiocpp.c:351
 #, c-format
-msgid "the conversion of the synthesizer failed (%s)"
+msgid "the conversion failed (%s)"
 msgstr ""
 
-#: src/voice-source-audiocpp.c:352
+#: src/voice-source-audiocpp.c:353
 #, c-format
 msgid "the list of synthesizers is damaged (%s)"
 msgstr ""
 
-#: src/voice-source-audiocpp.c:354
+#: src/voice-source-audiocpp.c:355
 #, c-format
 msgid "the synthesizer is not in the list of synthesizers (%s)"
 msgstr ""
 
-#: src/voice-source-audiocpp.c:356
+#: src/voice-source-audiocpp.c:357
 #, c-format
 msgid "the synthesizer is being installed already (%s)"
 msgstr ""
 
-#: src/voice-source-audiocpp.c:358
+#: src/voice-source-audiocpp.c:359
 #, c-format
 msgid "its folder was not made by this program (%s)"
 msgstr ""
 
-#: src/voice-source-audiocpp.c:360
+#: src/voice-source-audiocpp.c:361
 #, c-format
 msgid "packages are missing (%s)"
 msgstr ""
 
-#: src/voice-source-audiocpp.c:362
+#: src/voice-source-audiocpp.c:363
 #, c-format
 msgid "a file could not be written (%s)"
 msgstr ""
 
-#: src/voice-source-audiocpp.c:365 src/voice-source-piper.c:629
+#: src/voice-source-audiocpp.c:366 src/voice-source-piper.c:632
 #, c-format
 msgid "this voice uses \"%s\" phonemes, which are not supported yet"
 msgstr ""
 
-#: src/voice-source-audiocpp.c:367
+#: src/voice-source-audiocpp.c:368
 msgid "cancelled"
 msgstr ""
 
 #. TRANSLATORS: "120 MB of 454 MB"
-#: src/voice-source-audiocpp.c:403
+#: src/voice-source-audiocpp.c:404
 #, c-format
 msgid "Downloading… %s of %s"
 msgstr ""
 
-#: src/voice-source-audiocpp.c:416
+#: src/voice-source-audiocpp.c:417
 msgid "Converting the synthesizer…"
 msgstr ""
 
-#: src/voice-source-audiocpp.c:587
+#: src/voice-source-audiocpp.c:588
 msgid "Synthesizers for audio.cpp"
 msgstr ""
 
-#: src/voice-source-audiocpp.c:588
-msgid "Download the synthesizer from its authors, convert it for audio.cpp and install it for you"
+#: src/voice-source-audiocpp.c:589
+msgid ""
+"Download the synthesizer from its authors, convert it for audio.cpp and "
+"install it for you"
 msgstr ""
 
 #: src/voice-source-audiocpp.c:590
@@ -843,7 +863,12 @@ msgid "Licence"
 msgstr ""
 
 #: src/voice-source-audiocpp.c:591
-msgid "These synthesizers are not in the packages: their licences forbid some uses. OpenRAIL forbids, for example, harming people, impersonating them or deceiving with the voice; CC BY-NC-SA (Silero) forbids commercial use. By installing a synthesizer you accept its licence. It is downloaded from its authors' page, checked and converted on this computer."
+msgid ""
+"These synthesizers are not in the packages: their licences forbid some uses. "
+"OpenRAIL forbids, for example, harming people, impersonating them or "
+"deceiving with the voice; CC BY-NC-SA (Silero) forbids commercial use. By "
+"installing a synthesizer you accept its licence. It is downloaded from its "
+"authors' page, checked and converted on this computer."
 msgstr ""
 
 #: src/voice-source-piper.c:323
@@ -866,52 +891,52 @@ msgctxt "voice quality"
 msgid "high"
 msgstr ""
 
-#: src/voice-source-piper.c:483
+#: src/voice-source-piper.c:486
 msgid ""
 "the espeak-ng data of Piper is missing; install the package piper-espeak-ng-"
 "data"
 msgstr ""
 
-#: src/voice-source-piper.c:490
+#: src/voice-source-piper.c:493
 msgid "the voice is installed already"
 msgstr ""
 
-#: src/voice-source-piper.c:527 src/voice-source-piper.c:727
+#: src/voice-source-piper.c:530 src/voice-source-piper.c:730
 #: src/voice-source-rhvoice.c:752
 msgid "the download is damaged (wrong checksum)"
 msgstr ""
 
-#: src/voice-source-piper.c:690
+#: src/voice-source-piper.c:693
 msgid "the settings of the voice cannot be read"
 msgstr ""
 
-#: src/voice-source-piper.c:918 src/voice-source-piper.c:944
+#: src/voice-source-piper.c:921 src/voice-source-piper.c:947
 msgid "Piper Voices"
 msgstr ""
 
-#: src/voice-source-piper.c:919
+#: src/voice-source-piper.c:922
 msgid ""
 "Download the voice from the Piper voice collection, convert it for audio.cpp "
 "and install it for you"
 msgstr ""
 
-#: src/voice-source-piper.c:921 src/voice-source-piper.c:947
+#: src/voice-source-piper.c:924 src/voice-source-piper.c:950
 msgid "Quality"
 msgstr ""
 
-#: src/voice-source-piper.c:922
+#: src/voice-source-piper.c:925
 msgid ""
 "Voices of the Piper voice collection. Each one is downloaded from its "
 "authors, checked and converted on this computer; its licence is shown below "
 "the list."
 msgstr ""
 
-#: src/voice-source-piper.c:945
+#: src/voice-source-piper.c:948
 msgid ""
 "Download the voice from the Piper voice collection and install it for you"
 msgstr ""
 
-#: src/voice-source-piper.c:948
+#: src/voice-source-piper.c:951
 msgid ""
 "Piper voices for all sherpa-onnx synthesizers. Their other voices "
 "(Supertonic, Kokoro, …) come with the packages."

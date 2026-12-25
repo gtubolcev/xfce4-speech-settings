@@ -246,6 +246,30 @@ vi_licence_line (const gchar *data,
       g_free (lower);
     }
 
+  /* "See URL": the card names a page instead of a licence */
+  if (licence != NULL && g_ascii_strncasecmp (licence, "see url", 7) == 0)
+    for (i = 0; lines[i] != NULL; i++)
+      {
+        const gchar *url = strstr (lines[i], "URL:");
+        gchar       *page;
+
+        if (url == NULL)
+          continue;
+        page = licence_clean (url + strlen ("URL:"));
+        if (page != NULL && g_str_has_prefix (page, "http"))
+          {
+            g_free (licence);
+            /* the M-AILABS dataset states its terms (BSD-like) in its
+             * repository */
+            licence = strstr (page, "m-ailabs") != NULL
+                      ? g_strdup ("M-AILABS (BSD-like)")
+                      : g_strdup_printf (_("see %s"), page);
+            g_free (page);
+            break;
+          }
+        g_free (page);
+      }
+
   g_strfreev (lines);
   g_free (text);
 

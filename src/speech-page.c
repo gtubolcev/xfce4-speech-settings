@@ -1254,6 +1254,8 @@ speech_page_test_clicked (GtkButton  *button,
       if (spd_say (page->connection, SPD_TEXT, text) < 0)
         speech_page_show_message (page, GTK_MESSAGE_WARNING,
                                   _("Speech Dispatcher did not accept the text."));
+      else
+        speech_page_watch_synth (page);
     }
   g_free (text);
 }
@@ -1266,6 +1268,7 @@ speech_page_stop_clicked (GtkButton  *button,
 {
   if (page->connection != NULL)
     spd_cancel (page->connection);
+  speech_page_stop_synth_watch (page);
 }
 
 
@@ -1298,6 +1301,8 @@ speech_page_free (gpointer data)
     g_source_remove (page->fit_id);
   if (page->pending_id != 0)
     g_source_remove (page->pending_id);
+  if (page->synth_id != 0)
+    g_source_remove (page->synth_id);
 
   if (page->connection != NULL)
     spd_close (page->connection);

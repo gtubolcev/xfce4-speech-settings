@@ -136,6 +136,9 @@ typedef struct
   guint          fit_id;        /* fits test_view's height to its text */
   guint          release_id;    /* frees the synthesizers switched away from */
   guint          pending_id;    /* a load request the module has not seen yet */
+  guint          synth_id;      /* watches the module after "Test" */
+  guint          synth_ticks, synth_gone;
+  gboolean       synth_seen, synthesizing;
   /* the server the module list came from (its socket), see
    * speech_page_server_changed */
   dev_t          server_dev;
@@ -231,6 +234,8 @@ void speech_page_park_preloads (SpeechPage *page);
 void speech_page_shrink_window (GtkWidget *toplevel);
 void speech_page_homographs_cancel (GtkButton *button, SpeechPage *page);
 void speech_page_homographs_free (SpeechPage *page);
+void speech_page_stop_synth_watch (SpeechPage *page);
+void speech_page_watch_synth (SpeechPage *page);
 void speech_page_show_load_state (SpeechPage *page);
 void speech_page_watch_load_state (SpeechPage *page);
 void speech_page_begin_load (SpeechPage *page);

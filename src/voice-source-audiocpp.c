@@ -338,7 +338,8 @@ static GError *
 acpp_helper_error (const gchar *code,
                    const gchar *message)
 {
-  const gchar *detail = message != NULL ? message : "";
+  const gchar *detail = message != NULL && *message != '\0'
+                        ? message : _("no reason given");
 
   if (g_strcmp0 (code, "space") == 0)
     return g_error_new (G_IO_ERROR, G_IO_ERROR_NO_SPACE, _("not enough free disk space (%s)"), detail);
@@ -347,7 +348,7 @@ acpp_helper_error (const gchar *code,
   else if (g_strcmp0 (code, "download") == 0)
     return g_error_new (G_IO_ERROR, G_IO_ERROR_FAILED, _("the download failed (%s)"), detail);
   else if (g_strcmp0 (code, "convert") == 0)
-    return g_error_new (G_IO_ERROR, G_IO_ERROR_FAILED, _("the conversion of the synthesizer failed (%s)"), detail);
+    return g_error_new (G_IO_ERROR, G_IO_ERROR_FAILED, _("the conversion failed (%s)"), detail);
   else if (g_strcmp0 (code, "catalogue") == 0)
     return g_error_new (G_IO_ERROR, G_IO_ERROR_FAILED, _("the list of synthesizers is damaged (%s)"), detail);
   else if (g_strcmp0 (code, "unknown") == 0)

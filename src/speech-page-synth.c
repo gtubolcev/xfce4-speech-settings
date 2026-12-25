@@ -296,6 +296,75 @@ speech_page_runtime_path (const gchar *module,
   return path;
 }
 
+/* Our modules keep <module>.busy from the start of a message to its first
+ * audio.  After "Test" it is looked at four times a second; other modules
+ * write none, and nothing is shown for them. */
+#define SYNTH_TICK_MS 250
+#define SYNTH_WAIT_TICKS (20 * 1000 / SYNTH_TICK_MS)
+#define SYNTH_MAX_TICKS (10 * 60 * 1000 / SYNTH_TICK_MS)
+
+static gboolean
+speech_page_synth_tick (gpointer data)
+{
+  SpeechPage *page = data;
+  gchar      *module = speech_page_get_module (page);
+  gboolean    there = FALSE;
+  gboolean    done;
+
+  if (module != NULL && speechd_module_reads_changes (module))
+    {
+      gchar *path = speech_page_runtime_path (module, ".busy");
+
+      there = g_file_test (path, G_FILE_TEST_EXISTS);
+      g_free (path);
+    }
+  g_free (module);
+
+  page->synth_ticks++;
+  page->synth_seen |= there;
+  /* gone twice in a row: between "Test" clicked again and the new message
+   * the file is missing for a moment */
+  page->synth_gone = there ? 0 : page->synth_gone + 1;
+  done = (page->synth_seen && page->synth_gone >= 2)
+         || (!page->synth_seen && page->synth_ticks >= SYNTH_WAIT_TICKS)
+         || page->synth_ticks >= SYNTH_MAX_TICKS;
+
+  if (done)
+    {
+      page->synth_id = 0;
+      there = FALSE;
+    }
+  if (page->synthesizing != there)
+    {
+      page->synthesizing = there;
+      speech_page_show_load_state (page);
+    }
+
+  return done ? G_SOURCE_REMOVE : G_SOURCE_CONTINUE;
+}
+
+void
+speech_page_stop_synth_watch (SpeechPage *page)
+{
+  if (page->synth_id != 0)
+    g_source_remove (page->synth_id);
+  page->synth_id = 0;
+  if (page->synthesizing)
+    {
+      page->synthesizing = FALSE;
+      speech_page_show_load_state (page);
+    }
+}
+
+void
+speech_page_watch_synth (SpeechPage *page)
+{
+  page->synth_ticks = page->synth_gone = 0;
+  page->synth_seen = FALSE;
+  if (page->synth_id == 0)
+    page->synth_id = g_timeout_add (SYNTH_TICK_MS, speech_page_synth_tick, page);
+}
+
 void
 speech_page_show_load_state (SpeechPage *page)
 {
@@ -342,6 +411,12 @@ speech_page_show_load_state (SpeechPage *page)
   if (page->speak_button != NULL)
     gtk_widget_set_sensitive (page->speak_button,
                               !loading && page->pending_id == 0);
+
+  if (!loading && text == NULL && page->synthesizing)
+    {
+      loading = TRUE;           /* the spinner, but "Test" stays usable */
+      text = g_strdup (_("Synthesizing…"));
+    }
 
   if (text == NULL)
     text = g_strdup (page->load_note);
