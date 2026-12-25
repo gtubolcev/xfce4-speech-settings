@@ -572,13 +572,26 @@ rhv_readme_done (GObject      *source,
 
       licence = vi_licence_line (text, length);
     }
+
+  if (installer_answered (msg, bytes))
+    {
+      g_hash_table_replace (rhv->licences, request->repo,
+                            licence != NULL ? licence : g_strdup (_("not stated")));
+      if (!in->closed)
+        rhv_licence (in, installer_selected (in));
+    }
+  else
+    {
+      RhvVoice *voice = in->closed ? NULL : installer_selected (in);
+
+      /* offline or the server's trouble: asked again next time */
+      g_hash_table_remove (rhv->licences, request->repo);
+      if (voice != NULL && g_strcmp0 (voice->repo, request->repo) == 0)
+        installer_set_licence (in, _("could not be checked"));
+      g_free (request->repo);
+    }
   if (bytes != NULL)
     g_bytes_unref (bytes);
-
-  g_hash_table_replace (rhv->licences, request->repo,
-                        licence != NULL ? licence : g_strdup (_("not stated")));
-  if (!in->closed)
-    rhv_licence (in, installer_selected (in));
   installer_unref (in);
   g_free (request);
 }
@@ -655,15 +668,23 @@ put_in_place (Installer   *in,
   gchar   *dir = g_path_get_dirname (to);
   gchar   *base = g_path_get_basename (to);
   gchar   *old = g_strconcat (in->unpack, "/old-", base, NULL);
+  gboolean moved = FALSE;
   gboolean ok;
 
   ok = g_mkdir_with_parents (dir, 0755) == 0
        && (!g_file_test (to, G_FILE_TEST_EXISTS | G_FILE_TEST_IS_SYMLINK)
-           || g_rename (to, old) == 0)
+           || (moved = (g_rename (to, old) == 0)))
        && g_rename (from, to) == 0;
   if (!ok)
-    g_set_error (error, G_IO_ERROR, g_io_error_from_errno (errno), "%s: %s",
-                 to, g_strerror (errno));
+    {
+      gint code = errno;
+
+      /* the unpack directory is removed: the older one goes back first */
+      if (moved && g_rename (old, to) != 0)
+        g_warning ("%s stays in %s: %s", to, old, g_strerror (errno));
+      g_set_error (error, G_IO_ERROR, g_io_error_from_errno (code), "%s: %s",
+                   to, g_strerror (code));
+    }
   g_free (old);
   g_free (base);
   g_free (dir);

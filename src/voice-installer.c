@@ -343,6 +343,18 @@ installer_http_ok (SoupMessage *msg,
 }
 
 
+/* The server has said something about the file: here it is, or there is
+ * none; anything else may be different next time */
+gboolean
+installer_answered (SoupMessage *msg,
+                    GBytes      *bytes)
+{
+  return bytes != NULL
+         && (soup_message_get_status (msg) == SOUP_STATUS_OK
+             || soup_message_get_status (msg) == SOUP_STATUS_NOT_FOUND);
+}
+
+
 
 /* ----------------------------------------------------------- the window */
 
@@ -682,7 +694,10 @@ installer_load_cached (Installer *in,
 
   if (g_stat (path, &st) == 0
       && st.st_size <= CATALOGUE_MAX_SIZE
-      && (!fresh || g_get_real_time () - (gint64) st.st_mtime * G_USEC_PER_SEC < CATALOGUE_MAX_AGE)
+      && (!fresh
+          /* a file from the future is not fresh for ever */
+          || (g_get_real_time () - (gint64) st.st_mtime * G_USEC_PER_SEC < CATALOGUE_MAX_AGE
+              && g_get_real_time () - (gint64) st.st_mtime * G_USEC_PER_SEC > -CATALOGUE_MAX_AGE))
       && g_file_get_contents (path, &data, &length, NULL))
     loaded = installer_load_catalogue (in, data, length, NULL);
 

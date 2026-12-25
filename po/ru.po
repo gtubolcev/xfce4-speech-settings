@@ -822,6 +822,10 @@ msgstr "нужны пакеты %s"
 msgid "not stated"
 msgstr "не указана"
 
+#: src/voice-source-piper.c src/voice-source-rhvoice.c
+msgid "could not be checked"
+msgstr "не удалось проверить"
+
 #: src/voice-source-audiocpp.c:327
 msgid "the installer stopped unexpectedly"
 msgstr "установщик неожиданно остановился"

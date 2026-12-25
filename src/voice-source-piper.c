@@ -212,27 +212,40 @@ piper_card_done (GObject      *source,
   CardRequest *request = data;
   Installer   *in = request->in;
   PiperData   *piper = in->data;
+  SoupMessage *msg = soup_session_get_async_result_message (SOUP_SESSION (source), result);
   GBytes      *bytes;
-  GError      *error = NULL;
   gchar       *licence = NULL;
 
-  bytes = soup_session_send_and_read_finish (SOUP_SESSION (source), result, &error);
-  if (bytes != NULL && g_bytes_get_size (bytes) <= CARD_MAX_SIZE)
+  bytes = soup_session_send_and_read_finish (SOUP_SESSION (source), result, NULL);
+  if (bytes != NULL && installer_http_ok (msg, NULL)
+      && g_bytes_get_size (bytes) <= CARD_MAX_SIZE)
     {
       gsize        length;
       const gchar *card = g_bytes_get_data (bytes, &length);
 
       licence = vi_licence_line (card, length);
     }
+
+  if (installer_answered (msg, bytes))
+    {
+      /* not found also counts: it is not asked for again */
+      g_hash_table_replace (piper->licences, request->card,
+                            licence != NULL ? licence : g_strdup (_("not stated")));
+      if (!in->closed)
+        piper_licence (in, installer_selected (in));
+    }
+  else
+    {
+      PiperVoice *voice = in->closed ? NULL : installer_selected (in);
+
+      /* offline or the server's trouble: asked again next time */
+      g_hash_table_remove (piper->licences, request->card);
+      if (voice != NULL && g_strcmp0 (voice->card, request->card) == 0)
+        installer_set_licence (in, _("could not be checked"));
+      g_free (request->card);
+    }
   if (bytes != NULL)
     g_bytes_unref (bytes);
-  g_clear_error (&error);
-
-  /* not found also counts: it is not asked for again */
-  g_hash_table_replace (piper->licences, request->card,
-                        licence != NULL ? licence : g_strdup (_("not stated")));
-  if (!in->closed)
-    piper_licence (in, installer_selected (in));
   installer_unref (in);
   g_free (request);
 }

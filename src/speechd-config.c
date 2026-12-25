@@ -155,6 +155,15 @@ add_edit (SpeechdConfig *config,
 
 
 
+/* A value that can go between the quotes of an option line */
+static gboolean
+one_line (const gchar *value)
+{
+  return strpbrk (value, "\"\n\r") == NULL;
+}
+
+
+
 /* Returns the key of an option line: "Key value" or, when @commented is
  * set, "# Key value". The key is copied to @key, the rest of the line is
  * returned. NULL when the line is no such option. */
@@ -544,7 +553,7 @@ speechd_config_set (SpeechdConfig *config,
                     const gchar   *value)
 {
   g_return_if_fail (value != NULL);
-  g_return_if_fail (strchr (value, '"') == NULL);
+  g_return_if_fail (one_line (value));
 
   set_line (config, key, value, TRUE);
 }
@@ -846,8 +855,8 @@ speechd_config_set_language_module (SpeechdConfig *config,
   LanguageModuleData data = { language, -1, -1, -1, NULL };
   gchar             *line;
 
-  g_return_if_fail (language != NULL && strchr (language, '"') == NULL);
-  g_return_if_fail (module == NULL || strchr (module, '"') == NULL);
+  g_return_if_fail (language != NULL && one_line (language));
+  g_return_if_fail (module == NULL || one_line (module));
 
   add_edit (config, EDIT_LANGUAGE_MODULE, language, module, TRUE);
 
@@ -1991,8 +2000,9 @@ speechd_module_set_voice (const gchar *module,
                    "%s: no voice setting", module);
       return FALSE;
     }
-  if (strchr (language, '"') != NULL || strchr (voice, '"') != NULL
-      || (type != NULL && strchr (type, '"') != NULL))
+  /* the voice names come from a module's list: not to make a second line */
+  if (language == NULL || voice == NULL || !one_line (language) || !one_line (voice)
+      || (type != NULL && !one_line (type)))
     {
       g_set_error (error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT,
                    "%s: invalid voice", voice);
@@ -2160,8 +2170,7 @@ speechd_module_set_option (const gchar *module,
   gboolean   ok = TRUE;
 
   if (module == NULL || *module == '\0' || strchr (module, '/') != NULL
-      || (value != NULL && (strchr (value, '"') != NULL
-                            || strchr (value, '\n') != NULL)))
+      || (value != NULL && !one_line (value)))
     {
       g_set_error (error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT,
                    "%s: invalid value", key);

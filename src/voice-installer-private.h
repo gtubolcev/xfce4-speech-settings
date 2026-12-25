@@ -160,6 +160,8 @@ void         installer_download     (Installer             *in,
                                      gpointer               data);
 gboolean     installer_http_ok      (SoupMessage           *msg,
                                      GError               **error);
+gboolean     installer_answered     (SoupMessage           *msg,
+                                     GBytes                *bytes);
 
 gboolean     vi_remove_tree         (const gchar           *path);
 gchar       *vi_licence_line        (const gchar           *text,

@@ -771,6 +771,10 @@ msgstr ""
 msgid "not stated"
 msgstr ""
 
+#: src/voice-source-piper.c src/voice-source-rhvoice.c
+msgid "could not be checked"
+msgstr ""
+
 #: src/voice-source-audiocpp.c:327
 msgid "the installer stopped unexpectedly"
 msgstr ""

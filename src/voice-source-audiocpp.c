@@ -446,16 +446,23 @@ acpp_line_read (GObject      *source,
   gsize        length = 0;
   gchar       *line;
 
-  line = g_data_input_stream_read_line_finish_utf8 (G_DATA_INPUT_STREAM (source),
-                                                    result, &length, NULL);
+  line = g_data_input_stream_read_line_finish (G_DATA_INPUT_STREAM (source),
+                                               result, &length, NULL);
   if (line == NULL)
     {
-      /* end of the output (or a broken line): wait for the exit */
+      /* end of the output: wait for the exit */
       g_subprocess_wait_async (job->process, NULL, acpp_install_exited, job);
       return;
     }
   if (length <= LINE_MAX_SIZE)
-    acpp_handle_line (job, line);
+    {
+      /* a file name or a server's text may not be UTF-8: the pipe is read on,
+       * or the helper would block in it and never exit */
+      gchar *valid = g_utf8_make_valid (line, -1);
+
+      acpp_handle_line (job, valid);
+      g_free (valid);
+    }
   g_free (line);
   acpp_read_line (job);
 }

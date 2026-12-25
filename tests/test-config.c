@@ -485,6 +485,8 @@ test_module_layered (void)
   g_assert_cmpstr (value, ==, "supertonic-ru-female-1");
   g_free (value);
   g_assert_true (speechd_module_set_voice ("sherpa-onnx-vulkan-rs", "ru", NULL, "piper-ru-irina-medium", NULL));
+  /* a module's voice name with a line break would be a second line */
+  g_assert_false (speechd_module_set_voice ("sherpa-onnx-vulkan-rs", "ru", NULL, "x\nAddModule", NULL));
   g_assert_true (speechd_module_set_option ("sherpa-onnx-vulkan-rs", "SherpaPreload", "piper-en-john-medium", NULL));
   g_assert_true (speechd_module_set_option ("sherpa-onnx-vulkan-rs", "SherpaIdleTimeout", "60", NULL));
   g_assert_true (g_file_get_contents (path, &contents, NULL, NULL));
