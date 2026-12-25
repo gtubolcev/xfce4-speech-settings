@@ -622,8 +622,8 @@ msgid "female %s"
 msgstr "weiblich %s"
 
 #: src/speech-page-voices.c:636
-msgid "More Models…"
-msgstr "Weitere Modelle…"
+msgid "More Synthesizers…"
+msgstr "Weitere Synthesizer …"
 
 #. TRANSLATORS: a synthesizer without a voice for the language
 #: src/speech-page-voices.c:801
@@ -805,8 +805,8 @@ msgid "State"
 msgstr "Zustand"
 
 #: src/voice-source-audiocpp.c:168
-msgid "The list of models is damaged"
-msgstr "Die Modellliste ist beschädigt"
+msgid "The list of synthesizers is damaged"
+msgstr "Die Synthesizerliste ist beschädigt"
 
 #. TRANSLATORS: %s are the names of packages
 #: src/voice-source-audiocpp.c:279 src/voice-source-audiocpp.c:560
@@ -840,23 +840,23 @@ msgstr "der Download ist fehlgeschlagen (%s)"
 
 #: src/voice-source-audiocpp.c:350
 #, c-format
-msgid "the conversion of the model failed (%s)"
-msgstr "die Umwandlung des Modells ist fehlgeschlagen (%s)"
+msgid "the conversion of the synthesizer failed (%s)"
+msgstr "die Umwandlung des Synthesizers ist fehlgeschlagen (%s)"
 
 #: src/voice-source-audiocpp.c:352
 #, c-format
-msgid "the list of models is damaged (%s)"
-msgstr "die Modellliste ist beschädigt (%s)"
+msgid "the list of synthesizers is damaged (%s)"
+msgstr "die Synthesizerliste ist beschädigt (%s)"
 
 #: src/voice-source-audiocpp.c:354
 #, c-format
-msgid "the model is not in the list of models (%s)"
-msgstr "das Modell steht nicht in der Modellliste (%s)"
+msgid "the synthesizer is not in the list of synthesizers (%s)"
+msgstr "der Synthesizer steht nicht in der Synthesizerliste (%s)"
 
 #: src/voice-source-audiocpp.c:356
 #, c-format
-msgid "the model is being installed already (%s)"
-msgstr "das Modell wird bereits installiert (%s)"
+msgid "the synthesizer is being installed already (%s)"
+msgstr "der Synthesizer wird bereits installiert (%s)"
 
 #: src/voice-source-audiocpp.c:358
 #, c-format
@@ -889,39 +889,24 @@ msgid "Downloading… %s of %s"
 msgstr "Herunterladen … %s von %s"
 
 #: src/voice-source-audiocpp.c:416
-msgid "Converting the model…"
-msgstr "Modell wird umgewandelt …"
+msgid "Converting the synthesizer…"
+msgstr "Synthesizer wird umgewandelt …"
 
 #: src/voice-source-audiocpp.c:587
-msgid "Models for audio.cpp"
-msgstr "Modelle für audio.cpp"
+msgid "Synthesizers for audio.cpp"
+msgstr "Synthesizer für audio.cpp"
 
 #: src/voice-source-audiocpp.c:588
-msgid ""
-"Download the model from its authors, convert it for audio.cpp and install it "
-"for you"
-msgstr ""
-"Das Modell von seinen Autoren herunterladen, für audio.cpp konvertieren und "
-"installieren"
+msgid "Download the synthesizer from its authors, convert it for audio.cpp and install it for you"
+msgstr "Den Synthesizer von seinen Autoren herunterladen, für audio.cpp konvertieren und installieren"
 
 #: src/voice-source-audiocpp.c:590
 msgid "Licence"
 msgstr "Lizenz"
 
 #: src/voice-source-audiocpp.c:591
-msgid ""
-"These synthesizers are not in the packages: their licences forbid some uses. "
-"OpenRAIL forbids, for example, harming people, impersonating them or "
-"deceiving with the voice; CC BY-NC-SA (Silero) forbids commercial use. By "
-"installing a model you accept its licence. The model is downloaded from its "
-"authors' page, checked and converted on this computer."
-msgstr ""
-"Diese Synthesizer sind nicht in den Paketen: Ihre Lizenzen verbieten manche "
-"Verwendungen. OpenRAIL verbietet zum Beispiel, Menschen zu schaden, sich für "
-"sie auszugeben oder mit der Stimme zu täuschen; CC BY-NC-SA (Silero) "
-"verbietet die kommerzielle Nutzung. Mit der Installation eines Modells "
-"nehmen Sie dessen Lizenz an. Das Modell wird von der Seite seiner Autoren "
-"heruntergeladen, geprüft und auf diesem Computer konvertiert."
+msgid "These synthesizers are not in the packages: their licences forbid some uses. OpenRAIL forbids, for example, harming people, impersonating them or deceiving with the voice; CC BY-NC-SA (Silero) forbids commercial use. By installing a synthesizer you accept its licence. It is downloaded from its authors' page, checked and converted on this computer."
+msgstr "Diese Synthesizer sind nicht in den Paketen: Ihre Lizenzen verbieten manche Verwendungen. OpenRAIL verbietet zum Beispiel, Menschen zu schaden, sich für sie auszugeben oder mit der Stimme zu täuschen; CC BY-NC-SA (Silero) verbietet die kommerzielle Nutzung. Mit der Installation eines Synthesizers nehmen Sie dessen Lizenz an. Er wird von der Seite seiner Autoren heruntergeladen, geprüft und auf diesem Computer konvertiert."
 
 #: src/voice-source-piper.c:323
 msgctxt "voice quality"

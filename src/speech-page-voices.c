@@ -868,7 +868,7 @@ speech_page_fill_models (SpeechPage *page)
     gtk_combo_box_set_active_id (GTK_COMBO_BOX (combo), selected);
   if (voice_installer_has_source ("audiocpp"))
     gtk_combo_box_text_append (combo, SPEECH_PAGE_MORE_MODELS_ID,
-                               _("More Models…"));
+                               _("More Synthesizers…"));
   gtk_widget_set_sensitive (page->model_combo,
                             models->len > 0
                             || voice_installer_has_source ("audiocpp"));

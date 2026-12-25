@@ -165,7 +165,7 @@ acpp_load (Installer *in,
   if (models == NULL)
     {
       g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
-                           _("The list of models is damaged"));
+                           _("The list of synthesizers is damaged"));
       return FALSE;
     }
 
@@ -347,13 +347,13 @@ acpp_helper_error (const gchar *code,
   else if (g_strcmp0 (code, "download") == 0)
     return g_error_new (G_IO_ERROR, G_IO_ERROR_FAILED, _("the download failed (%s)"), detail);
   else if (g_strcmp0 (code, "convert") == 0)
-    return g_error_new (G_IO_ERROR, G_IO_ERROR_FAILED, _("the conversion of the model failed (%s)"), detail);
+    return g_error_new (G_IO_ERROR, G_IO_ERROR_FAILED, _("the conversion of the synthesizer failed (%s)"), detail);
   else if (g_strcmp0 (code, "catalogue") == 0)
-    return g_error_new (G_IO_ERROR, G_IO_ERROR_FAILED, _("the list of models is damaged (%s)"), detail);
+    return g_error_new (G_IO_ERROR, G_IO_ERROR_FAILED, _("the list of synthesizers is damaged (%s)"), detail);
   else if (g_strcmp0 (code, "unknown") == 0)
-    return g_error_new (G_IO_ERROR, G_IO_ERROR_FAILED, _("the model is not in the list of models (%s)"), detail);
+    return g_error_new (G_IO_ERROR, G_IO_ERROR_FAILED, _("the synthesizer is not in the list of synthesizers (%s)"), detail);
   else if (g_strcmp0 (code, "busy") == 0)
-    return g_error_new (G_IO_ERROR, G_IO_ERROR_BUSY, _("the model is being installed already (%s)"), detail);
+    return g_error_new (G_IO_ERROR, G_IO_ERROR_BUSY, _("the synthesizer is being installed already (%s)"), detail);
   else if (g_strcmp0 (code, "exists") == 0)
     return g_error_new (G_IO_ERROR, G_IO_ERROR_EXISTS, _("its folder was not made by this program (%s)"), detail);
   else if (g_strcmp0 (code, "requires") == 0)
@@ -413,7 +413,7 @@ acpp_handle_line (AcppInstall *job,
   else if (g_strcmp0 (stage, "convert") == 0)
     {
       installer_set_progress (in, 0.9);
-      installer_set_status (in, _("Converting the model…"));
+      installer_set_status (in, _("Converting the synthesizer…"));
     }
   else if (g_strcmp0 (stage, "check") == 0)
     {
@@ -584,16 +584,15 @@ const VoiceSource voice_source_audiocpp =
 {
   .module             = "audiocpp",
   .module_path        = "/usr/lib/speech-dispatcher-modules/sd_audiocpp",
-  .title              = N_("Models for audio.cpp"),
-  .install_tooltip    = N_("Download the model from its authors, convert it for "
-                           "audio.cpp and install it for you"),
+  .title              = N_("Synthesizers for audio.cpp"),
+  .install_tooltip    = N_("Download the synthesizer from its authors, convert it for audio.cpp and install it for you"),
   .quality_title      = N_("Licence"),
   .note               = N_("These synthesizers are not in the packages: their "
                            "licences forbid some uses. OpenRAIL forbids, for "
                            "example, harming people, impersonating them or "
                            "deceiving with the voice; CC BY-NC-SA (Silero) "
-                           "forbids commercial use. By installing a model you "
-                           "accept its licence. The model is downloaded from its "
+                           "forbids commercial use. By installing a synthesizer "
+                           "you accept its licence. It is downloaded from its "
                            "authors' page, checked and converted on this "
                            "computer."),
   .catalogue_command  = acpp_catalogue_command,

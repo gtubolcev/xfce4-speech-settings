@@ -614,8 +614,8 @@ msgid "female %s"
 msgstr "женский %s"
 
 #: src/speech-page-voices.c:636
-msgid "More Models…"
-msgstr "Ещё модели…"
+msgid "More Synthesizers…"
+msgstr "Другие синтезаторы…"
 
 #. TRANSLATORS: a synthesizer without a voice for the language
 #: src/speech-page-voices.c:801
@@ -791,8 +791,8 @@ msgid "State"
 msgstr "Состояние"
 
 #: src/voice-source-audiocpp.c:168
-msgid "The list of models is damaged"
-msgstr "Список моделей повреждён"
+msgid "The list of synthesizers is damaged"
+msgstr "Список синтезаторов повреждён"
 
 #. TRANSLATORS: %s are the names of packages
 #: src/voice-source-audiocpp.c:279 src/voice-source-audiocpp.c:560
@@ -826,23 +826,23 @@ msgstr "загрузка не удалась (%s)"
 
 #: src/voice-source-audiocpp.c:350
 #, c-format
-msgid "the conversion of the model failed (%s)"
-msgstr "не удалось преобразовать модель (%s)"
+msgid "the conversion of the synthesizer failed (%s)"
+msgstr "не удалось преобразовать синтезатор (%s)"
 
 #: src/voice-source-audiocpp.c:352
 #, c-format
-msgid "the list of models is damaged (%s)"
-msgstr "список моделей повреждён (%s)"
+msgid "the list of synthesizers is damaged (%s)"
+msgstr "список синтезаторов повреждён (%s)"
 
 #: src/voice-source-audiocpp.c:354
 #, c-format
-msgid "the model is not in the list of models (%s)"
-msgstr "модели нет в списке моделей (%s)"
+msgid "the synthesizer is not in the list of synthesizers (%s)"
+msgstr "синтезатора нет в списке синтезаторов (%s)"
 
 #: src/voice-source-audiocpp.c:356
 #, c-format
-msgid "the model is being installed already (%s)"
-msgstr "модель уже устанавливается (%s)"
+msgid "the synthesizer is being installed already (%s)"
+msgstr "синтезатор уже устанавливается (%s)"
 
 #: src/voice-source-audiocpp.c:358
 #, c-format
@@ -875,37 +875,24 @@ msgid "Downloading… %s of %s"
 msgstr "Загрузка… %s из %s"
 
 #: src/voice-source-audiocpp.c:416
-msgid "Converting the model…"
-msgstr "Преобразование модели…"
+msgid "Converting the synthesizer…"
+msgstr "Преобразование синтезатора…"
 
 #: src/voice-source-audiocpp.c:587
-msgid "Models for audio.cpp"
-msgstr "Модели для audio.cpp"
+msgid "Synthesizers for audio.cpp"
+msgstr "Синтезаторы для audio.cpp"
 
 #: src/voice-source-audiocpp.c:588
-msgid ""
-"Download the model from its authors, convert it for audio.cpp and install it "
-"for you"
-msgstr "Скачать модель у её авторов, преобразовать для audio.cpp и установить"
+msgid "Download the synthesizer from its authors, convert it for audio.cpp and install it for you"
+msgstr "Скачать синтезатор у его авторов, преобразовать для audio.cpp и установить"
 
 #: src/voice-source-audiocpp.c:590
 msgid "Licence"
 msgstr "Лицензия"
 
 #: src/voice-source-audiocpp.c:591
-msgid ""
-"These synthesizers are not in the packages: their licences forbid some uses. "
-"OpenRAIL forbids, for example, harming people, impersonating them or "
-"deceiving with the voice; CC BY-NC-SA (Silero) forbids commercial use. By "
-"installing a model you accept its licence. The model is downloaded from its "
-"authors' page, checked and converted on this computer."
-msgstr ""
-"Этих синтезаторов нет в пакетах: их лицензии запрещают некоторые применения. "
-"OpenRAIL запрещает, например, причинять вред людям, выдавать себя за них или "
-"обманывать с помощью голоса; CC BY-NC-SA (Silero) запрещает коммерческое "
-"использование. Устанавливая модель, вы принимаете её лицензию. Модель "
-"скачивается со страницы её авторов, проверяется и преобразуется на этом "
-"компьютере."
+msgid "These synthesizers are not in the packages: their licences forbid some uses. OpenRAIL forbids, for example, harming people, impersonating them or deceiving with the voice; CC BY-NC-SA (Silero) forbids commercial use. By installing a synthesizer you accept its licence. It is downloaded from its authors' page, checked and converted on this computer."
+msgstr "Этих синтезаторов нет в пакетах: их лицензии запрещают некоторые применения. OpenRAIL запрещает, например, причинять вред людям, выдавать себя за них или обманывать с помощью голоса; CC BY-NC-SA (Silero) запрещает коммерческое использование. Устанавливая синтезатор, вы принимаете его лицензию. Он скачивается со страницы его авторов, проверяется и преобразуется на этом компьютере."
 
 #: src/voice-source-piper.c:323
 msgctxt "voice quality"
