@@ -1917,13 +1917,6 @@ speech_page_new (void)
                            "DefaultCapLetRecognition", capital_modes,
                            G_N_ELEMENTS (capital_modes), "none");
 
-  /* the audio output goes with the reading settings: one frame less */
-  page->audio_combo =
-    speech_page_combo_new (audio_methods, G_N_ELEMENTS (audio_methods));
-  speech_page_grid_add (grid, 1, _("_Output:"), page->audio_combo);
-  speech_page_bind_choice (page, page->audio_combo, "AudioOutputMethod",
-                           audio_methods, G_N_ELEMENTS (audio_methods), "");
-
   /* the stress of Russian homographs, by the synthesizer's .conf */
   page->homographs_combo = gtk_combo_box_text_new ();
   page->homographs_label = gtk_label_new_with_mnemonic (_("_Homographs:"));
@@ -2084,6 +2077,32 @@ speech_page_new (void)
   gtk_widget_set_hexpand (scrolled, TRUE);
   gtk_size_group_add_widget (combo_size_group, scrolled);
   gtk_grid_attach (GTK_GRID (grid), scrolled, 1, 0, 1, 1);
+
+  /* the audio output is rarely changed: no row of its own, it stands in
+   * the row of Close (user, 2026-12-26) */
+  {
+    GtkSizeGroup *height = gtk_size_group_new (GTK_SIZE_GROUP_VERTICAL);
+    GtkWidget    *output_label = gtk_label_new_with_mnemonic (_("_Output:"));
+
+    page->audio_combo =
+      speech_page_combo_new (audio_methods, G_N_ELEMENTS (audio_methods));
+    speech_page_bind_choice (page, page->audio_combo, "AudioOutputMethod",
+                             audio_methods, G_N_ELEMENTS (audio_methods), "");
+    gtk_label_set_xalign (GTK_LABEL (output_label), 0.0);
+    gtk_label_set_mnemonic_widget (GTK_LABEL (output_label), page->audio_combo);
+    gtk_size_group_add_widget (label_size_group, output_label);
+    /* as wide as its entries, level with Close at the bottom */
+    gtk_widget_set_halign (page->audio_combo, GTK_ALIGN_START);
+    gtk_widget_set_valign (page->audio_combo, GTK_ALIGN_END);
+    gtk_widget_set_valign (output_label, GTK_ALIGN_END);
+    gtk_widget_set_margin_top (page->audio_combo, 12);
+    gtk_widget_set_margin_top (output_label, 12);
+    gtk_size_group_add_widget (height, page->audio_combo);
+    gtk_size_group_add_widget (height, output_label);
+    g_object_unref (height);
+    gtk_grid_attach (GTK_GRID (grid), output_label, 0, 1, 1, 1);
+    gtk_grid_attach (GTK_GRID (grid), page->audio_combo, 1, 1, 1, 1);
+  }
 
   hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
   gtk_box_set_homogeneous (GTK_BOX (hbox), TRUE);
