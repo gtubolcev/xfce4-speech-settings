@@ -1969,51 +1969,6 @@ speech_page_new (void)
   g_signal_connect (page->normalizer_combo, "changed",
                     G_CALLBACK (speech_page_normalizer_changed), page);
 
-  /* text normalization (numbers, stress, ...) is always on: the modules
-   * do it unless their configuration says "no", for debugging */
-  GtkWidget *copy_row;
-
-  page->copy_check =
-    gtk_check_button_new_with_mnemonic (_("Save to _file:"));
-  gtk_widget_set_tooltip_text (page->copy_check,
-                               _("For debugging: while it speaks, the selected "
-                                 "synthesizer also writes each message to "
-                                 "output1.wav, output2.wav and so on in the "
-                                 "folder below, and the text the voice got, "
-                                 "after numbers and stress, to output1.txt "
-                                 "and so on."));
-  gtk_widget_set_no_show_all (page->copy_check, TRUE);
-  /* the check box, the path and "Browse" in one row */
-  copy_row = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-  gtk_box_pack_start (GTK_BOX (copy_row), page->copy_check, FALSE, FALSE, 0);
-  gtk_grid_attach (GTK_GRID (grid), copy_row, 1, 6, 1, 1);
-  g_signal_connect (page->copy_check, "toggled",
-                    G_CALLBACK (speech_page_copy_toggled), page);
-  {
-    GtkWidget *browse;
-
-    page->copy_box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-    page->copy_entry = gtk_entry_new ();
-    gtk_entry_set_text (GTK_ENTRY (page->copy_entry), COPY_DEFAULT_DIR);
-    gtk_entry_set_width_chars (GTK_ENTRY (page->copy_entry), 24);
-    gtk_widget_set_tooltip_text (page->copy_entry,
-                                 _("A full path or ~/...; the folder is created "
-                                   "when needed. Enter or leaving the field saves it."));
-    gtk_box_pack_start (GTK_BOX (page->copy_box), page->copy_entry, TRUE, TRUE, 0);
-    browse = gtk_button_new_with_mnemonic (_("_Browse…"));
-    gtk_box_pack_start (GTK_BOX (page->copy_box), browse, FALSE, FALSE, 0);
-    gtk_widget_show_all (page->copy_box);
-    gtk_widget_set_no_show_all (page->copy_box, TRUE);
-    /* the path takes the free width, so "Browse" ends at the right edge */
-    gtk_box_pack_start (GTK_BOX (copy_row), page->copy_box, TRUE, TRUE, 0);
-    g_signal_connect (page->copy_entry, "activate",
-                      G_CALLBACK (speech_page_copy_entry_activate), page);
-    g_signal_connect (page->copy_entry, "focus-out-event",
-                      G_CALLBACK (speech_page_copy_entry_focus_out), page);
-    g_signal_connect (browse, "clicked", G_CALLBACK (speech_page_copy_browse), page);
-  }
-  speech_page_sync_text_options (page);
-
   /* Test */
   grid = speech_page_frame_new (box, _("Test"));
 
@@ -2076,6 +2031,54 @@ speech_page_new (void)
   gtk_size_group_add_widget (combo_size_group, scrolled);
   gtk_grid_attach (GTK_GRID (grid), scrolled, 1, 0, 1, 1);
 
+  /* text normalization (numbers, stress, ...) is always on: the modules
+   * do it unless their configuration says "no", for debugging */
+  GtkWidget *copy_row;
+
+  page->copy_check =
+    gtk_check_button_new_with_mnemonic (_("Save to _file:"));
+  gtk_widget_set_tooltip_text (page->copy_check,
+                               _("For debugging: while it speaks, the selected "
+                                 "synthesizer also writes each message to "
+                                 "output1.wav, output2.wav and so on in the "
+                                 "folder below, and the text the voice got, "
+                                 "after numbers and stress, to output1.txt "
+                                 "and so on."));
+  gtk_widget_set_no_show_all (page->copy_check, TRUE);
+  /* the check box, the path and "Browse" in one row, right under the text
+   * it saves (user, 2026-12-26) */
+  copy_row = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
+  gtk_box_pack_start (GTK_BOX (copy_row), page->copy_check, FALSE, FALSE, 0);
+  gtk_widget_set_no_show_all (copy_row, TRUE);
+  gtk_widget_show (copy_row);
+  gtk_grid_attach (GTK_GRID (grid), copy_row, 1, 1, 2, 1);
+  g_signal_connect (page->copy_check, "toggled",
+                    G_CALLBACK (speech_page_copy_toggled), page);
+  {
+    GtkWidget *browse;
+
+    page->copy_box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
+    page->copy_entry = gtk_entry_new ();
+    gtk_entry_set_text (GTK_ENTRY (page->copy_entry), COPY_DEFAULT_DIR);
+    gtk_entry_set_width_chars (GTK_ENTRY (page->copy_entry), 24);
+    gtk_widget_set_tooltip_text (page->copy_entry,
+                                 _("A full path or ~/...; the folder is created "
+                                   "when needed. Enter or leaving the field saves it."));
+    gtk_box_pack_start (GTK_BOX (page->copy_box), page->copy_entry, TRUE, TRUE, 0);
+    browse = gtk_button_new_with_mnemonic (_("_Browse…"));
+    gtk_box_pack_start (GTK_BOX (page->copy_box), browse, FALSE, FALSE, 0);
+    gtk_widget_show_all (page->copy_box);
+    gtk_widget_set_no_show_all (page->copy_box, TRUE);
+    /* the path takes the free width, so "Browse" ends at the right edge */
+    gtk_box_pack_start (GTK_BOX (copy_row), page->copy_box, TRUE, TRUE, 0);
+    g_signal_connect (page->copy_entry, "activate",
+                      G_CALLBACK (speech_page_copy_entry_activate), page);
+    g_signal_connect (page->copy_entry, "focus-out-event",
+                      G_CALLBACK (speech_page_copy_entry_focus_out), page);
+    g_signal_connect (browse, "clicked", G_CALLBACK (speech_page_copy_browse), page);
+  }
+  speech_page_sync_text_options (page);
+
   /* the audio output is rarely changed: no row of its own, it stands in
    * the row of Close (user, 2026-12-26) */
   {
@@ -2094,17 +2097,11 @@ speech_page_new (void)
     page->bottom_box = bottom;
 
     gtk_box_pack_start (GTK_BOX (bottom), page->audio_combo, FALSE, FALSE, 0);
-    /* level with Close at the bottom */
-    gtk_widget_set_valign (bottom, GTK_ALIGN_END);
-    gtk_widget_set_vexpand (bottom, TRUE);
-    gtk_widget_set_valign (output_label, GTK_ALIGN_END);
-    gtk_widget_set_margin_top (bottom, 12);
-    gtk_widget_set_margin_top (output_label, 12);
     gtk_size_group_add_widget (height, bottom);
     gtk_size_group_add_widget (height, output_label);
     g_object_unref (height);
-    gtk_grid_attach (GTK_GRID (grid), output_label, 0, 1, 1, 1);
-    gtk_grid_attach (GTK_GRID (grid), bottom, 1, 1, 2, 1);
+    gtk_grid_attach (GTK_GRID (grid), output_label, 0, 2, 1, 1);
+    gtk_grid_attach (GTK_GRID (grid), bottom, 1, 2, 2, 1);
   }
 
   hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);

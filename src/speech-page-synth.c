@@ -821,6 +821,8 @@ speech_page_sync_copy (SpeechPage *page)
 
   page->updating = TRUE;
   gtk_widget_set_visible (page->copy_check, supported);
+  /* the row too: an empty one would still add its spacing */
+  gtk_widget_set_visible (gtk_widget_get_parent (page->copy_check), supported);
   gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (page->copy_check),
                                 value != NULL && *value != '\0');
   /* the field keeps the last directory while off */
