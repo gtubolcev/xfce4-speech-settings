@@ -1705,7 +1705,7 @@ speech_page_new (void)
   /* not shown: the speechd module the page works with */
   page->module_combo = gtk_combo_box_text_new ();
   gtk_widget_set_no_show_all (page->module_combo, TRUE);
-  gtk_grid_attach (GTK_GRID (grid), page->module_combo, 1, 4, 1, 1);
+  gtk_grid_attach (GTK_GRID (grid), page->module_combo, 1, 6, 1, 1);
   speech_page_fill_modules (page);
   speech_page_load_voices (page);
   if (first_start)
@@ -1805,10 +1805,9 @@ speech_page_new (void)
   label = gtk_label_new_with_mnemonic (_("_GPU"));
   gtk_label_set_mnemonic_widget (GTK_LABEL (label), page->gpu_switch);
   gtk_box_pack_start (GTK_BOX (page->gpu_box), label, FALSE, FALSE, 0);
-  /* in the Engine row, under "Volume" (user, 2026-12-21) */
+  /* under "Volume" (user, 2026-12-21), in the row of the check boxes */
   gtk_widget_set_margin_start (page->gpu_box, 12);
   gtk_grid_attach (GTK_GRID (grid), page->gpu_box, 2, 4, 1, 1);
-  /* the state below, which may be hidden */
   hbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
   {
     /* the two check boxes side by side (user, 2026-12-21) */
@@ -1827,11 +1826,12 @@ speech_page_new (void)
   gtk_box_pack_start (GTK_BOX (page->load_box), page->load_spinner, FALSE, FALSE, 0);
   gtk_box_pack_start (GTK_BOX (page->load_box), page->load_label, TRUE, TRUE, 0);
   gtk_widget_set_no_show_all (page->load_box, TRUE);
-  /* in the row of the check boxes, under the CPU/GPU switch (user, 2026-12-21) */
+  /* the state of loading, under the CPU/GPU switch (user, 2026-12-21) */
   gtk_widget_set_margin_start (page->load_box, 12);
   gtk_widget_set_valign (page->load_box, GTK_ALIGN_CENTER);
   gtk_grid_attach (GTK_GRID (grid), page->load_box, 2, 5, 1, 1);
-  gtk_grid_attach (GTK_GRID (grid), hbox, 1, 5, 1, 1);
+  gtk_widget_set_valign (hbox, GTK_ALIGN_CENTER);
+  gtk_grid_attach (GTK_GRID (grid), hbox, 1, 4, 1, 1);
   /* First start: the synthesizer chosen for the desktop's language is kept
    * loaded (the check box on); every other one is off until the user turns
    * it on, for one used often next to the main one */

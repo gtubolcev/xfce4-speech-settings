@@ -435,7 +435,12 @@ speech_page_show_load_state (SpeechPage *page)
   else
     {
       gtk_spinner_stop (GTK_SPINNER (page->load_spinner));
-      gtk_widget_hide (page->load_box);
+      /* it has a row of its own: the window gets small again with it */
+      if (gtk_widget_get_visible (page->load_box))
+        {
+          gtk_widget_hide (page->load_box);
+          speech_page_shrink_window (gtk_widget_get_toplevel (page->load_box));
+        }
     }
 
   g_free (text);
