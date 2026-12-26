@@ -67,7 +67,7 @@ typedef struct
   /* runs the synthesizer's "-vulkan-rs" variant, which the menu hides */
   GtkWidget     *gpu_box;           /* "CPU [switch] GPU" */
   GtkWidget     *gpu_switch;        /* on: the -vulkan-rs variant */
-  /* "Loading the voice…" or why it failed, next to preload_check */
+  /* "Loading the voice…" or why it failed, after the CPU/GPU switch */
   GtkWidget     *load_box;
   GtkWidget     *load_spinner;
   GtkWidget     *load_label;
@@ -117,7 +117,7 @@ typedef struct
   GCancellable  *homographs_cancellable;
   GtkWidget     *test_view;     /* GtkTextView, grows with its text */
   GtkWidget     *test_grid;
-  GtkWidget     *bottom_box;    /* "Output", the state, "Close" */
+  GtkWidget     *bottom_box;    /* "Output", "Close" */
   GtkWidget     *stop_button;   /* "Close" is as wide */
   /* the sentence put into test_view for a language, while the user keeps it */
   const gchar   *test_text;

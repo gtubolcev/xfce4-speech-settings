@@ -1810,18 +1810,6 @@ speech_page_new (void)
   label = gtk_label_new_with_mnemonic (_("_GPU"));
   gtk_label_set_mnemonic_widget (GTK_LABEL (label), page->gpu_switch);
   gtk_box_pack_start (GTK_BOX (page->gpu_box), label, FALSE, FALSE, 0);
-  /* under "Volume" (user, 2026-12-21), in the row of the check boxes */
-  gtk_widget_set_margin_start (page->gpu_box, 12);
-  gtk_grid_attach (GTK_GRID (grid), page->gpu_box, 2, 4, 1, 1);
-  hbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
-  {
-    /* the two check boxes side by side (user, 2026-12-21) */
-    GtkWidget *checks = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 18);
-
-    gtk_box_pack_start (GTK_BOX (checks), page->preload_check, FALSE, FALSE, 0);
-    gtk_box_pack_start (GTK_BOX (checks), page->keep_check, FALSE, FALSE, 0);
-    gtk_box_pack_start (GTK_BOX (hbox), checks, FALSE, FALSE, 0);
-  }
   page->load_box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
   page->load_spinner = gtk_spinner_new ();
   page->load_label = gtk_label_new (NULL);
@@ -1832,8 +1820,16 @@ speech_page_new (void)
   gtk_box_pack_start (GTK_BOX (page->load_box), page->load_spinner, FALSE, FALSE, 0);
   gtk_box_pack_start (GTK_BOX (page->load_box), page->load_label, TRUE, TRUE, 0);
   gtk_widget_set_no_show_all (page->load_box, TRUE);
-  gtk_widget_set_valign (hbox, GTK_ALIGN_CENTER);
-  gtk_grid_attach (GTK_GRID (grid), hbox, 1, 4, 1, 1);
+  /* one row (user, 2026-12-26): the two check boxes, the CPU/GPU switch and
+   * what the synthesizer is busy with ("Loading the voice…",
+   * "Synthesizing…").  The switch is always as high as this row, so the
+   * window keeps its height when the text comes and goes */
+  hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 18);
+  gtk_box_pack_start (GTK_BOX (hbox), page->preload_check, FALSE, FALSE, 0);
+  gtk_box_pack_start (GTK_BOX (hbox), page->keep_check, FALSE, FALSE, 0);
+  gtk_box_pack_start (GTK_BOX (hbox), page->gpu_box, FALSE, FALSE, 0);
+  gtk_box_pack_start (GTK_BOX (hbox), page->load_box, TRUE, TRUE, 0);
+  gtk_grid_attach (GTK_GRID (grid), hbox, 1, 4, 2, 1);
   /* First start: the synthesizer chosen for the desktop's language is kept
    * loaded (the check box on); every other one is off until the user turns
    * it on, for one used often next to the main one */
@@ -2093,15 +2089,11 @@ speech_page_new (void)
     gtk_label_set_xalign (GTK_LABEL (output_label), 0.0);
     gtk_label_set_mnemonic_widget (GTK_LABEL (output_label), page->audio_combo);
     gtk_size_group_add_widget (label_size_group, output_label);
-    /* beside it what the synthesizer is busy with ("Loading the voice…",
-     * "Synthesizing…"): this row is always there, so the window keeps its
-     * height when that comes and goes */
     GtkWidget *bottom = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12);
 
     page->bottom_box = bottom;
 
     gtk_box_pack_start (GTK_BOX (bottom), page->audio_combo, FALSE, FALSE, 0);
-    gtk_box_pack_start (GTK_BOX (bottom), page->load_box, TRUE, TRUE, 0);
     /* level with Close at the bottom */
     gtk_widget_set_valign (bottom, GTK_ALIGN_END);
     gtk_widget_set_vexpand (bottom, TRUE);
