@@ -629,37 +629,6 @@ speech_page_use_module (SpeechPage  *page,
   speech_page_request_load (page);
 }
 
-static void
-speech_page_module_changed (GtkComboBox *combo,
-                            SpeechPage  *page)
-{
-  const gchar *module = gtk_combo_box_get_active_id (combo);
-  gchar       *voice;
-
-  if (page->updating || module == NULL)
-    return;
-
-  speech_page_begin_load (page);
-  /* the same voice in the other engine, when it has it */
-  voice = g_strdup (gtk_combo_box_get_active_id (GTK_COMBO_BOX (page->voice_combo)));
-  {
-    gchar *language = speech_page_get_language (page);
-    gchar *wanted = speech_page_default_device (page, module, language,
-                                                speech_page_get_model (page));
-
-    if (strcmp (wanted, module) != 0)
-      speech_page_switch_device (page, wanted);
-    else
-      {
-        speech_page_use_module (page, module);
-        speech_page_ensure_voice (page, voice);
-      }
-    g_free (wanted);
-    g_free (language);
-  }
-  g_free (voice);
-}
-
 /* Another model ("Synthesizer"): the engine list follows, and the configured
  * module changes when it does not run the model; a voice of the model is
  * then chosen and saved */
@@ -1733,15 +1702,10 @@ speech_page_new (void)
   speech_page_grid_add (grid, 1, _("_Synthesizer:"), page->model_combo);
   speech_page_fill_models (page);
 
+  /* not shown: the speechd module the page works with */
   page->module_combo = gtk_combo_box_text_new ();
-  gtk_widget_set_tooltip_text (page->module_combo,
-                               _("The speech dispatcher module that runs the "
-                                 "synthesizer, and the runtime it uses. "
-                                 "A choice when more than one can run it."));
-  speech_page_grid_add (grid, 4, _("_Engine:"), page->module_combo);
-  page->module_label = gtk_grid_get_child_at (GTK_GRID (grid), 0, 4);
-  gtk_widget_set_no_show_all (page->module_label, TRUE);
   gtk_widget_set_no_show_all (page->module_combo, TRUE);
+  gtk_grid_attach (GTK_GRID (grid), page->module_combo, 1, 4, 1, 1);
   speech_page_fill_modules (page);
   speech_page_load_voices (page);
   if (first_start)
@@ -1773,8 +1737,6 @@ speech_page_new (void)
     }
   g_signal_connect (page->model_combo, "changed",
                     G_CALLBACK (speech_page_model_changed), page);
-  g_signal_connect (page->module_combo, "changed",
-                    G_CALLBACK (speech_page_module_changed), page);
   g_signal_connect (page->language_combo, "changed",
                     G_CALLBACK (speech_page_language_changed), page);
 

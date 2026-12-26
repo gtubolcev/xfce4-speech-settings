@@ -45,7 +45,7 @@ typedef struct _VoiceSource VoiceSource;
 
 struct _VoiceSource
 {
-  /* the speechd module, also with a suffix ("sherpa-onnx-vulkan-rs") */
+  /* the speechd module, also with a suffix ("audiocpp-vulkan-rs") */
   const gchar  *module;
   /* its program, which must be there */
   const gchar  *module_path;
@@ -211,7 +211,6 @@ void            vi_package_install_async  (const gchar         *name,
 ViPackageResult vi_package_install_finish (GAsyncResult        *result,
                                            GError             **error);
 
-extern const VoiceSource voice_source_piper;
 extern const VoiceSource voice_source_piper_audiocpp;
 extern const VoiceSource voice_source_rhvoice;
 extern const VoiceSource voice_source_audiocpp;

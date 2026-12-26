@@ -26,7 +26,6 @@ G_BEGIN_DECLS
 typedef void (*VoiceInstallerChanged) (gpointer data);
 
 gboolean  voice_installer_valid_key (const gchar *key);
-gchar    *voice_installer_user_dir  (void);
 
 gboolean  voice_installer_has_source (const gchar           *module);
 /* the argv that prints the catalogue of @module, or NULL: a local list */

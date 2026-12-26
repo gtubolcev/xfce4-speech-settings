@@ -43,7 +43,7 @@
 #include "voice-installer.h"
 
 /* a module still starting lists no voices: ask again this often, this many
- * times (sherpa-onnx with a preloaded model needs several seconds) */
+ * times (a module with a preloaded model needs several seconds) */
 #define RETRY_DELAY_MS 1000
 #define RETRY_MAX 20
 
@@ -63,13 +63,16 @@ const Choice speech_page_voice_types[N_VOICE_TYPES] =
 /* modules Speech Dispatcher always adds itself, not a real choice, and the
  * legacy engines, whose voices are no choice next to the others: eSpeak
  * (user, 2026-11-11), Festival, Flite and Pico (user, 2026-11-12); and
- * the ONNX modules linux-tts has retired (user, 2026-12-22), which older
- * installations may still have */
+ * the ONNX modules linux-tts has retired (user, 2026-12-22 and -23), which
+ * older installations may still have */
 static const gchar *hidden_modules[] = { "dummy", "espeak-ng-fallback",
                                          "espeak", "espeak-ng", "festival",
                                          "flite", "pico", "vosk", "kokoro",
                                          "kokoro-vulkan-rs", "teratts",
-                                         "silero", NULL };
+                                         "silero", "sherpa-onnx",
+                                         "sherpa-onnx-vulkan-rs",
+                                         "piper-sherpa-onnx",
+                                         "piper-sherpa-onnx-vulkan-rs", NULL };
 
 static gboolean
 speech_page_same_language (const gchar *a,
@@ -212,11 +215,7 @@ speech_page_scan_installable (SpeechPage *page)
     {
       const gchar *module = page->modules[i];
 
-      if (strcmp (module, "sherpa-onnx") == 0
-          && voice_installer_has_source (module))
-        speech_page_add_installable_list (page, module, "piper",
-                                          piper_languages);
-      else if (strcmp (module, "audiocpp") == 0)
+      if (strcmp (module, "audiocpp") == 0)
         {
           if (voice_installer_has_source ("audiocpp:piper"))
             speech_page_add_installable_list (page, module, "piper",
@@ -268,7 +267,8 @@ speech_page_module_lists_voices (SpeechPage  *page,
 
 
 /* Whether @module has a voice for @language; a module that does not list
- * its voices may have one */
+ * its voices may have one.  A hidden module speaks nothing for the dialog: a
+ * configured one is replaced as soon as another has a voice */
 static gboolean
 speech_page_module_speaks (SpeechPage  *page,
                            const gchar *module,
@@ -277,6 +277,8 @@ speech_page_module_speaks (SpeechPage  *page,
   GPtrArray *languages;
   guint      i;
 
+  if (g_strv_contains (hidden_modules, module))
+    return FALSE;
   languages = g_hash_table_lookup (page->module_languages, module);
   if (languages == NULL || languages->len == 0)
     return TRUE;
@@ -441,8 +443,8 @@ speech_page_store_module (SpeechPage  *page,
  * the voice. */
 
 /* modules that serve several models: a voice name starts with its model,
- * "piper-ru-irina", "supertonic-ru-female-1" (sd_sherpa) */
-static const gchar *multi_model_modules[] = { "sherpa-onnx", "audiocpp", NULL };
+ * "piper-ru-irina", "supertonic-ru-female-1" */
+static const gchar *multi_model_modules[] = { "audiocpp", NULL };
 
 /* the names of the models, by the first part of their voice names or the
  * module that serves only one */
@@ -471,7 +473,7 @@ speech_page_module_base (const gchar *module)
 }
 
 /* The model a voice of @module belongs to, as an interned key: "piper" for
- * "piper-ru-irina" of sherpa-onnx, "rhvoice" for every voice of rhvoice */
+ * "piper-ru-irina" of audiocpp, "rhvoice" for every voice of rhvoice */
 const gchar *
 speech_page_voice_model (const gchar *module,
                          const gchar *voice)
@@ -562,37 +564,6 @@ speech_page_model_name (const gchar *model)
       return model_names[i].label;
 
   return model;
-}
-
-/* The name of @module in the engine list */
-/* the modules of linux-tts that run their synthesizer with ONNX Runtime */
-static const gchar *const onnx_modules[] = {
-  "kokoro", "silero", "teratts", "vosk", NULL
-};
-
-static gchar *
-speech_page_engine_name (const gchar *module)
-{
-  gchar       *base = speech_page_module_base (module);
-  gchar       *cpu = speechd_module_cpu_variant (module);
-  /* the graphics card variant runs on the same runtime, with Vulkan */
-  const gchar *vulkan = cpu != NULL ? ", Vulkan" : "";
-  gchar       *name;
-
-  if (strcmp (base, "sherpa-onnx") == 0)
-    name = g_strdup_printf ("sherpa-onnx (ONNX%s)", vulkan);
-  else if (strcmp (base, "audiocpp") == 0)
-    name = g_strdup_printf ("audio.cpp (ggml%s)", vulkan);
-  else if (g_strv_contains (onnx_modules, base))
-    name = g_strdup_printf ("%s (ONNX%s)", base, vulkan);
-  else if (cpu != NULL)
-    name = g_strdup_printf ("%s (Vulkan)", base);
-  else
-    name = g_strdup (base);
-  g_free (cpu);
-
-  g_free (base);
-  return name;
 }
 
 /* Whether @module is an entry of the lists: not hidden, and not the
@@ -805,11 +776,11 @@ speech_page_fill_models (SpeechPage *page)
       if (!speech_page_module_listed (page, page->modules[i]))
         continue;
       speech_page_module_models (page, page->modules[i], language, models);
-      /* sherpa-onnx first, as in the engine list; a module that lists no
-       * voices is not taken before a voice to download */
+      /* audiocpp first; a module that lists no voices is not taken before a
+       * voice to download */
       if (models->len > before
           && speech_page_module_lists_voices (page, page->modules[i])
-          && (first == NULL || strcmp (page->modules[i], "sherpa-onnx") == 0))
+          && (first == NULL || strcmp (page->modules[i], "audiocpp") == 0))
         first = page->modules[i];
     }
 
@@ -950,8 +921,10 @@ speech_page_ensure_voice (SpeechPage  *page,
 
 
 
-/* Offers the modules ("engines") that run the selected model for the
- * selected language, and selects the configured one */
+/* Selects the module that runs the selected model for the selected language:
+ * the configured one, unless it cannot.  The combo is not shown: each
+ * synthesizer has one module (and its graphics card variant), it only holds
+ * the choice. */
 void
 speech_page_fill_modules (SpeechPage *page)
 {
@@ -963,7 +936,6 @@ speech_page_fill_modules (SpeechPage *page)
   gchar           *current = NULL;
   gchar           *language;
   gboolean         found = FALSE;
-  guint            n = 0;
   guint            i;
 
   language = speech_page_get_language (page);
@@ -973,12 +945,12 @@ speech_page_fill_modules (SpeechPage *page)
   if (current == NULL)
     current = speechd_config_get (page->config, "DefaultModule");
 
-  /* sherpa-onnx, the module of the linux-tts-* packages, before the
-   * others, which are heavier or need their model installed by hand */
+  /* audiocpp, the module of the linux-tts-* packages, before the others,
+   * which are heavier or need their model installed by hand */
   for (i = 0; page->modules != NULL && page->modules[i] != NULL; i++)
     if (speech_page_module_listed (page, page->modules[i])
         && speech_page_module_has_voice (page, page->modules[i], language, model)
-        && (first == NULL || strcmp (page->modules[i], "sherpa-onnx") == 0))
+        && (first == NULL || strcmp (page->modules[i], "audiocpp") == 0))
       first = page->modules[i];
 
   /* Without a module for the language Speech Dispatcher would use
@@ -1007,9 +979,8 @@ speech_page_fill_modules (SpeechPage *page)
         speech_page_queue_save (page);
     }
 
-  /* No voice of the model anywhere: show a module that can download one,
-   * but keep the configuration until there is a voice. audio.cpp before
-   * sherpa-onnx. */
+  /* No voice of the model anywhere: take a module that can download one,
+   * but keep the configuration until there is a voice. audio.cpp first. */
   else if (first == NULL
            && (current == NULL || !chosen
                || !speech_page_module_has_model (page, current, language, model)))
@@ -1060,60 +1031,32 @@ speech_page_fill_modules (SpeechPage *page)
     {
       const gchar *module = page->modules[i];
       gchar       *gpu;
-      gchar       *label;
-      gboolean     runs;
 
-      /* a graphics card variant is no entry of its own: the device list
+      /* a graphics card variant is no entry of its own: the device switch
        * picks it, and the entry of its module stands for it */
       if (!speech_page_module_listed (page, module))
         continue;
       gpu = speech_page_gpu_twin (page, module);
       if (gpu != NULL && g_strcmp0 (gpu, current) == 0)
         module = gpu;
-      runs = speech_page_module_has_model (page, module, language, model);
       /* the configured module without a voice stays when nothing speaks */
       if (g_strcmp0 (module, current) == 0)
         found = TRUE;
-      else if (!runs)
+      else if (!speech_page_module_has_model (page, module, language, model))
         {
           g_free (gpu);
           continue;
         }
-
-      label = speech_page_engine_name (module);
-      if (!runs)
-        {
-          gchar *text;
-
-          /* TRANSLATORS: a synthesizer without a voice for the language */
-          text = g_strdup_printf (_("%s (no voice)"), label);
-          g_free (label);
-          label = text;
-        }
-      gtk_combo_box_text_append (combo, module, label);
-      g_free (label);
+      gtk_combo_box_text_append (combo, module, module);
       g_free (gpu);
-      n++;
     }
 
   /* keep a configured module that is not loaded at the moment */
   if (current != NULL && *current != '\0' && !found)
-    {
-      gtk_combo_box_text_append (combo, current, current);
-      n++;
-    }
+    gtk_combo_box_text_append (combo, current, current);
 
   if (current != NULL)
     gtk_combo_box_set_active_id (GTK_COMBO_BOX (combo), current);
-
-  /* the engine is shown even without a choice: what runs the model
-   * (ONNX, ggml) matters to people who know them */
-  if (page->module_label != NULL)
-    {
-      gtk_widget_set_visible (page->module_label, n > 0);
-      gtk_widget_set_visible (page->module_combo, n > 0);
-      gtk_widget_set_sensitive (page->module_combo, n > 1);
-    }
 
   g_free (language);
   g_free (current);
@@ -1556,8 +1499,6 @@ speech_page_gpu_runtime (const gchar *module)
 
   if (strcmp (base, "audiocpp") == 0)
     name = g_strdup ("audio.cpp (ggml), Vulkan");
-  else if (strcmp (base, "sherpa-onnx") == 0 || g_strv_contains (onnx_modules, base))
-    name = g_strdup ("ONNX Runtime, Vulkan");
   else
     name = g_strdup ("Vulkan");
 
@@ -1599,7 +1540,7 @@ speech_page_sync_gpu (SpeechPage *page)
   else
     {
       runtime = speech_page_gpu_runtime (gpu);
-      /* TRANSLATORS: %s is the runtime, as "ONNX Runtime, Vulkan" */
+      /* TRANSLATORS: %s is the runtime, as "audio.cpp (ggml), Vulkan" */
       tip = g_strdup_printf (_("On the graphics card the synthesizer takes "
                                "little processor time, and on most cards it "
                                "speaks faster. The first start after an "
@@ -2090,7 +2031,7 @@ speech_page_refill_modules (gpointer data)
 /* The list of modules is read when the window opens; when the server was
  * restarted meanwhile (a module installed or removed), read it again once the
  * window is used */
-/* A module that starts slowly (sherpa-onnx-vulkan-rs sets up the GPU) joins
+/* A module that starts slowly (one setting up the GPU) joins
  * the server's list after the others; a scan made in between, after a
  * reload or a package update, misses it. The list costs one short request:
  * compare it every few seconds and read everything again when it changed,
@@ -2106,8 +2047,7 @@ speech_page_watch_modules (gpointer data)
   if (page->connection == NULL || page->refill_id != 0 || page->updating)
     return G_SOURCE_CONTINUE;
 
-  g_object_get (page->module_combo, "popup-shown", &shown, NULL);
-  if (!shown && page->model_combo != NULL)
+  if (page->model_combo != NULL)
     g_object_get (page->model_combo, "popup-shown", &shown, NULL);
   if (shown)
     return G_SOURCE_CONTINUE;

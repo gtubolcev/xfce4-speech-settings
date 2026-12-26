@@ -42,7 +42,7 @@
 #include "speech-page-private.h"
 #include "voice-installer.h"
 
-/* "SherpaPreload" for "sherpa-onnx" and "sherpa-onnx-vulkan-rs" */
+/* "AudiocppPreload" for "audiocpp" and "audiocpp-vulkan-rs" */
 gchar *
 speech_page_module_key (const gchar *module,
                         const gchar *suffix)

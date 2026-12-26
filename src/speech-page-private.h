@@ -57,8 +57,7 @@ typedef struct
   GtkWidget     *modules_bar;
 
   GtkWidget     *model_combo;       /* "Synthesizer": Piper, Kokoro, ... */
-  GtkWidget     *module_combo;      /* "Engine": the speechd module */
-  GtkWidget     *module_label;
+  GtkWidget     *module_combo;      /* not shown: the speechd module */
   GtkWidget     *language_combo;
   GtkWidget     *voice_combo;
   GtkWidget     *voice_type_label;
