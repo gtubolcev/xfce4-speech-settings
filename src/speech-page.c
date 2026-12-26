@@ -1823,13 +1823,14 @@ speech_page_new (void)
   /* one row (user, 2026-12-26): the two check boxes, the CPU/GPU switch and
    * what the synthesizer is busy with ("Loading the voice…",
    * "Synthesizing…").  The switch is always as high as this row, so the
-   * window keeps its height when the text comes and goes */
-  hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 18);
+   * window keeps its height when the text comes and goes.  It starts under
+   * the labels: under the menus there is no room left for that text */
+  hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12);
   gtk_box_pack_start (GTK_BOX (hbox), page->preload_check, FALSE, FALSE, 0);
   gtk_box_pack_start (GTK_BOX (hbox), page->keep_check, FALSE, FALSE, 0);
   gtk_box_pack_start (GTK_BOX (hbox), page->gpu_box, FALSE, FALSE, 0);
   gtk_box_pack_start (GTK_BOX (hbox), page->load_box, TRUE, TRUE, 0);
-  gtk_grid_attach (GTK_GRID (grid), hbox, 1, 4, 2, 1);
+  gtk_grid_attach (GTK_GRID (grid), hbox, 0, 4, 3, 1);
   /* First start: the synthesizer chosen for the desktop's language is kept
    * loaded (the check box on); every other one is off until the user turns
    * it on, for one used often next to the main one */
