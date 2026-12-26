@@ -117,6 +117,8 @@ typedef struct
   GCancellable  *homographs_cancellable;
   GtkWidget     *test_view;     /* GtkTextView, grows with its text */
   GtkWidget     *test_grid;
+  GtkWidget     *bottom_box;    /* "Output", the state, "Close" */
+  GtkWidget     *stop_button;   /* "Close" is as wide */
   /* the sentence put into test_view for a language, while the user keeps it */
   const gchar   *test_text;
   /* Ctrl+Z in test_view: texts before the changes (the buffer has no undo) */

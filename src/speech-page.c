@@ -1315,29 +1315,34 @@ speech_page_flush (GtkWidget *widget)
 
 
 
+/* "Stop" is half of the right column, however wide the translations make it;
+ * a size group would only give "Close" the width of the word */
+static void
+speech_page_stop_allocated (GtkWidget     *stop,
+                            GtkAllocation *allocation,
+                            GtkWidget     *close)
+{
+  gint width;
+
+  gtk_widget_get_size_request (close, &width, NULL);
+  if (width != allocation->width)
+    gtk_widget_set_size_request (close, allocation->width, -1);
+}
+
+
+
 void
 speech_page_add_close (GtkWidget *widget,
                        GtkWidget *button)
 {
   SpeechPage *page = g_object_get_data (G_OBJECT (widget), "speech-page");
-  GtkWidget  *hbox;
 
   g_return_if_fail (page != NULL);
 
-  /* the same row as Speak and Stop, with Close in the place of Stop */
-  hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-  gtk_box_set_homogeneous (GTK_BOX (hbox), TRUE);
-  gtk_widget_set_margin_start (hbox, 12);
-  gtk_size_group_add_widget (right_size_group, hbox);
-  gtk_box_pack_start (GTK_BOX (hbox), gtk_label_new (NULL), TRUE, TRUE, 0);
-  gtk_box_pack_start (GTK_BOX (hbox), button, TRUE, TRUE, 0);
-
-  /* at the bottom of a taller window; the gap between frames, not the one
-   * between rows */
-  gtk_widget_set_valign (hbox, GTK_ALIGN_END);
-  gtk_widget_set_vexpand (hbox, TRUE);
-  gtk_widget_set_margin_top (hbox, 12);
-  gtk_grid_attach (GTK_GRID (page->test_grid), hbox, 2, 1, 1, 1);
+  /* at the right end of the row of "Output", as wide as "Stop" above */
+  gtk_box_pack_end (GTK_BOX (page->bottom_box), button, FALSE, FALSE, 0);
+  g_signal_connect_object (page->stop_button, "size-allocate",
+                           G_CALLBACK (speech_page_stop_allocated), button, 0);
 }
 
 
@@ -1820,16 +1825,13 @@ speech_page_new (void)
   page->load_box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
   page->load_spinner = gtk_spinner_new ();
   page->load_label = gtk_label_new (NULL);
-  gtk_label_set_line_wrap (GTK_LABEL (page->load_label), TRUE);
+  /* one line: the row it stands in must not grow; the tooltip has it all */
+  gtk_label_set_ellipsize (GTK_LABEL (page->load_label), PANGO_ELLIPSIZE_END);
   gtk_label_set_max_width_chars (GTK_LABEL (page->load_label), 24);
   gtk_label_set_xalign (GTK_LABEL (page->load_label), 0.0);
   gtk_box_pack_start (GTK_BOX (page->load_box), page->load_spinner, FALSE, FALSE, 0);
   gtk_box_pack_start (GTK_BOX (page->load_box), page->load_label, TRUE, TRUE, 0);
   gtk_widget_set_no_show_all (page->load_box, TRUE);
-  /* the state of loading, under the CPU/GPU switch (user, 2026-12-21) */
-  gtk_widget_set_margin_start (page->load_box, 12);
-  gtk_widget_set_valign (page->load_box, GTK_ALIGN_CENTER);
-  gtk_grid_attach (GTK_GRID (grid), page->load_box, 2, 5, 1, 1);
   gtk_widget_set_valign (hbox, GTK_ALIGN_CENTER);
   gtk_grid_attach (GTK_GRID (grid), hbox, 1, 4, 1, 1);
   /* First start: the synthesizer chosen for the desktop's language is kept
@@ -2091,17 +2093,26 @@ speech_page_new (void)
     gtk_label_set_xalign (GTK_LABEL (output_label), 0.0);
     gtk_label_set_mnemonic_widget (GTK_LABEL (output_label), page->audio_combo);
     gtk_size_group_add_widget (label_size_group, output_label);
-    /* as wide as its entries, level with Close at the bottom */
-    gtk_widget_set_halign (page->audio_combo, GTK_ALIGN_START);
-    gtk_widget_set_valign (page->audio_combo, GTK_ALIGN_END);
+    /* beside it what the synthesizer is busy with ("Loading the voice…",
+     * "Synthesizing…"): this row is always there, so the window keeps its
+     * height when that comes and goes */
+    GtkWidget *bottom = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12);
+
+    page->bottom_box = bottom;
+
+    gtk_box_pack_start (GTK_BOX (bottom), page->audio_combo, FALSE, FALSE, 0);
+    gtk_box_pack_start (GTK_BOX (bottom), page->load_box, TRUE, TRUE, 0);
+    /* level with Close at the bottom */
+    gtk_widget_set_valign (bottom, GTK_ALIGN_END);
+    gtk_widget_set_vexpand (bottom, TRUE);
     gtk_widget_set_valign (output_label, GTK_ALIGN_END);
-    gtk_widget_set_margin_top (page->audio_combo, 12);
+    gtk_widget_set_margin_top (bottom, 12);
     gtk_widget_set_margin_top (output_label, 12);
-    gtk_size_group_add_widget (height, page->audio_combo);
+    gtk_size_group_add_widget (height, bottom);
     gtk_size_group_add_widget (height, output_label);
     g_object_unref (height);
     gtk_grid_attach (GTK_GRID (grid), output_label, 0, 1, 1, 1);
-    gtk_grid_attach (GTK_GRID (grid), page->audio_combo, 1, 1, 1, 1);
+    gtk_grid_attach (GTK_GRID (grid), bottom, 1, 1, 2, 1);
   }
 
   hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
@@ -2122,6 +2133,7 @@ speech_page_new (void)
   g_signal_connect (button, "clicked",
                     G_CALLBACK (speech_page_stop_clicked), page);
   gtk_box_pack_start (GTK_BOX (hbox), button, TRUE, TRUE, 0);
+  page->stop_button = button;
 
   page->updating = FALSE;
 

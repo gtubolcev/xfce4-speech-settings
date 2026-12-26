@@ -424,6 +424,7 @@ speech_page_show_load_state (SpeechPage *page)
   if (text != NULL)
     {
       gtk_label_set_text (GTK_LABEL (page->load_label), text);
+      gtk_widget_set_tooltip_text (page->load_label, text);
       gtk_widget_set_visible (page->load_spinner, loading);
       if (loading)
         gtk_spinner_start (GTK_SPINNER (page->load_spinner));
@@ -435,12 +436,7 @@ speech_page_show_load_state (SpeechPage *page)
   else
     {
       gtk_spinner_stop (GTK_SPINNER (page->load_spinner));
-      /* it has a row of its own: the window gets small again with it */
-      if (gtk_widget_get_visible (page->load_box))
-        {
-          gtk_widget_hide (page->load_box);
-          speech_page_shrink_window (gtk_widget_get_toplevel (page->load_box));
-        }
+      gtk_widget_hide (page->load_box);
     }
 
   g_free (text);
