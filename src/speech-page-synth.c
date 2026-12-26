@@ -425,18 +425,17 @@ speech_page_show_load_state (SpeechPage *page)
     {
       gtk_label_set_text (GTK_LABEL (page->load_label), text);
       gtk_widget_set_tooltip_text (page->load_label, text);
-      gtk_widget_set_visible (page->load_spinner, loading);
       if (loading)
         gtk_spinner_start (GTK_SPINNER (page->load_spinner));
       else
         gtk_spinner_stop (GTK_SPINNER (page->load_spinner));
-      gtk_widget_show (page->load_label);
-      gtk_widget_show (page->load_box);
     }
   else
     {
+      /* empty, not hidden: the room stays (a stopped spinner is not drawn) */
       gtk_spinner_stop (GTK_SPINNER (page->load_spinner));
-      gtk_widget_hide (page->load_box);
+      gtk_label_set_text (GTK_LABEL (page->load_label), "");
+      gtk_widget_set_tooltip_text (page->load_label, NULL);
     }
 
   g_free (text);

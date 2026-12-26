@@ -1813,13 +1813,30 @@ speech_page_new (void)
   page->load_box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
   page->load_spinner = gtk_spinner_new ();
   page->load_label = gtk_label_new (NULL);
-  /* one line: the row it stands in must not grow; the tooltip has it all */
+  /* one line: the row it stands in must not grow; the tooltip has it all.
+   * Room for the two usual texts is kept also while there is nothing to say,
+   * so the window does not get wider when they appear */
+  {
+    const gchar *usual[] = { _("Loading the voice…"), _("Synthesizing…") };
+    gint         width = 0;
+
+    for (guint n = 0; n < G_N_ELEMENTS (usual); n++)
+      {
+        PangoLayout *layout = gtk_widget_create_pango_layout (page->load_label,
+                                                              usual[n]);
+        gint         w;
+
+        pango_layout_get_pixel_size (layout, &w, NULL);
+        width = MAX (width, w);
+        g_object_unref (layout);
+      }
+    gtk_widget_set_size_request (page->load_label, width, -1);
+  }
   gtk_label_set_ellipsize (GTK_LABEL (page->load_label), PANGO_ELLIPSIZE_END);
   gtk_label_set_max_width_chars (GTK_LABEL (page->load_label), 24);
   gtk_label_set_xalign (GTK_LABEL (page->load_label), 0.0);
   gtk_box_pack_start (GTK_BOX (page->load_box), page->load_spinner, FALSE, FALSE, 0);
   gtk_box_pack_start (GTK_BOX (page->load_box), page->load_label, TRUE, TRUE, 0);
-  gtk_widget_set_no_show_all (page->load_box, TRUE);
   /* one row (user, 2026-12-26): the two check boxes, the CPU/GPU switch and
    * what the synthesizer is busy with ("Loading the voice…",
    * "Synthesizing…").  The switch is always as high as this row, so the
